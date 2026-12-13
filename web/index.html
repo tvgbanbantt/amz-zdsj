@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <script>
+    try {
+      var allowed = ['pine-dual', 'harbor-erp', 'amber-night', 'dark', 'light'];
+      var rawTheme = localStorage.getItem('amz_ui_theme') || 'dark';
+      var savedTheme = allowed.indexOf(rawTheme) >= 0 ? rawTheme : 'dark';
+      document.documentElement.dataset.theme = savedTheme;
+      var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+      if (schemeMeta) {
+        schemeMeta.content = (savedTheme === 'dark' || savedTheme === 'amber-night') ? 'dark' : 'light';
+      }
+    } catch (e) {}
+  </script>
+  <title>亚马逊美国站（内衣类目）多店裂变自动上架总控台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 离线机器码授权遮罩层（未激活或过期时强制拦截） -->
+  <div id="licenseOverlay" class="overlay hidden">
+    <div class="license-card">
+      <div class="license-badge">🔒 单机离线硬件授权保护</div>
+      <h2>软件尚未激活或授权已失效</h2>
+      <p id="licenseReasonText" class="muted">请复制下方本机机器码发送给开发者获取激活码</p>
+      <div class="machine-box">
+        <span>本机机器码：</span>
+        <code id="machineIdText">AMZ8-....</code>
+        <button id="copyMachineBtn" class="btn btn-sm">复制机器码</button>
+      </div>
+      <textarea id="licenseTokenInput" rows="3" placeholder="在此粘贴 AMZLIC1. 开头的离线激活码..."></textarea>
+      <div id="licenseActivateMsg" class="error-msg"></div>
+      <button id="activateBtn" class="btn btn-primary btn-block">立即离线验证并解锁</button>
+    </div>
+  </div>
+
+  <!-- 顶部主导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <div>
+        <h1>亚马逊美国站 · 内衣多店裂变自动上架总控台</h1>
+        <p class="subtitle">纯本地防关联架构 · 异构 SKU 掩码 · 内衣三合一合规硬闸门 · 紫鸟两段式网页 RPA</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <button type="button" id="topLastResultBadge" class="pill pill-result-idle hidden" title="点击查看最近一次执行结果与诊断详情"></button>
+      <span id="topLicenseBadge" class="pill pill-green">授权校验中...</span>
+      <span id="topBarcodeBadge" class="pill pill-blue">UPC 余量: 0</span>
+      <div id="themeTemplateSwitcher" class="theme-picker" role="group" aria-label="界面模板切换">
+        <label for="themeTemplateSelect" class="theme-picker-label">🎨 模板</label>
+        <select id="themeTemplateSelect" class="theme-picker-select" aria-label="切换界面模板">
+          <option value="pine-dual">🌲 松墨双栏</option>
+          <option value="harbor-erp">📊 港蓝矩阵</option>
+          <option value="amber-night">🕯️ 琥珀夜班</option>
+          <option value="dark">🌙 夜间墨绿 (方案H)</option>
+          <option value="light">☀️ 日间暖灰 (方案A)</option>
+        </select>
+        <span id="themeSwatchDots" class="theme-swatches" aria-label="快捷色卡切换">
+          <button type="button" class="theme-swatch-dot" data-theme-val="pine-dual" title="松墨双栏 · 清爽松绿双栏护眼" aria-label="切换为松墨双栏" aria-pressed="false"></button>
+          <button type="button" class="theme-swatch-dot" data-theme-val="harbor-erp" title="港蓝矩阵 · 高密度专业 ERP 表格风格" aria-label="切换为港蓝矩阵" aria-pressed="false"></button>
+          <button type="button" class="theme-swatch-dot" data-theme-val="amber-night" title="琥珀夜班 · 暖炭低蓝光夜间值班模式" aria-label="切换为琥珀夜班" aria-pressed="false"></button>
+          <button type="button" class="theme-swatch-dot" data-theme-val="dark" title="夜间墨绿 (方案H) · 低蓝光暖墨绿暗色" aria-label="切换为夜间墨绿" aria-pressed="false"></button>
+          <button type="button" class="theme-swatch-dot" data-theme-val="light" title="日间暖灰 (方案A) · 温润日间亮色" aria-label="切换为日间暖灰" aria-pressed="false"></button>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="stores">① 店铺档案与条码池</button>
+    <button class="tab" data-tab="import">② 工厂导表与配图体检</button>
+    <button class="tab" data-tab="fission">③ 生成英文文案与选店下发</button>
+    <button class="tab" data-tab="queue">④ 紫鸟两段式队列监控</button>
+    <button class="tab" data-tab="lookup">⑤ 异构 SKU 反查与大模型配置</button>
+    <button class="tab" data-tab="blueprints">⑥ 类目与必填模板中心 (<span id="navBlueprintCountBadge">0</span>)</button>
+  </nav>
+
+  <main class="container">
+    <!-- Tab 1: 店铺档案与条码池（方案 H：低蓝光暖墨主从分栏工作台） -->
+    <section id="tab-stores" class="tab-panel active">
+      <div class="stores-status-ribbon">
+        <div class="stores-ribbon-left">
+          <span id="storesThemeRibbonPill" class="stores-ribbon-pill">🌙 低蓝光暖墨护眼模式</span>
+          <span id="storesRibbonSummary" class="muted" style="margin:0;color:var(--text-secondary);">正在读取紫鸟店铺隔离档案...</span>
+        </div>
+        <span class="muted" style="margin:0;">严禁将 A 店同步目录复制进 B 店紫鸟插件</span>
+      </div>
+
+      <div class="stores-master-card">
+        <div class="stores-master-layout">
+          <!-- 左侧 340px 紫鸟店铺列表 -->
+          <aside class="stores-rail">
+            <div class="stores-rail-head">
+              <div class="stores-rail-title">
+                <span>紫鸟店铺列表</span>
+                <span id="storesCountPill" class="badge badge-info">0</span>
+              </div>
+              <button type="button" id="newStoreQuickBtn" class="btn btn-sm btn-primary">＋ 新增店铺</button>
+            </div>
+            <div id="storesList" class="stores-rail-list"></div>
+          </aside>
+
+          <!-- 右侧三段式分组编辑区 -->
+          <div class="stores-editor-panel">
+            <div class="stores-editor-head">
+              <h3 id="storeFormHeading">新建紫鸟店铺隔离档案</h3>
+              <p id="storeFormSub" class="muted" style="margin:4px 0 0;">点击左侧任意店铺可快速切换编辑，保存后自动隔离该店紫鸟同步目录与 SKU 掩码。</p>
+            </div>
+
+            <form id="storeForm" class="stores-grouped-form">
+              <input type="hidden" id="storeId" />
+
+              <!-- 1. 店铺身份与防串店锁 -->
+              <div class="stores-form-group">
+                <div class="stores-group-head">
+                  <span class="stores-group-title">1. 店铺身份与防串店锁</span>
+                  <span class="muted" style="margin:0;">防 A 店目录误填进 B 店</span>
+                </div>
+                <div class="stores-form-grid-2">
+                  <label><span><span class="req-mark">*</span>店铺显示名称</span>
+                    <input type="text" id="storeName" placeholder="例如：文--FS.YUNWEN（与紫鸟店铺文件夹同名即可自动匹配图库）" required />
+                  </label>
+                  <label><span>🛡️ 后台卖家名称防串店校验词（强烈建议填）</span>
+                    <input type="text" id="merchantNameHint" placeholder="填亚马逊后台右上角店铺名片段（如 FengJiWen），绑定和上架时强制核对拦截" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- 2. 品牌、风控与异构 SKU 掩码 -->
+              <div class="stores-form-group">
+                <div class="stores-group-head">
+                  <span class="stores-group-title">2. 品牌条码模式、风控挡位与异构 SKU</span>
+                  <span class="muted" style="margin:0;">切断多店品牌与 SKU 结构关联</span>
+                </div>
+                <div class="stores-form-grid-2">
+                  <label><span><span class="req-mark">*</span>品牌与 UPC 条码模式</span>
+                    <select id="brandMode">
+                      <option value="GENERIC_EXEMPT">Generic 无品牌免码（自动勾无品牌 + 免编码）</option>
+                      <option value="BRAND_EXEMPT">备案品牌免码（填品牌名 + 自动勾 GTIN 豁免）</option>
+                      <option value="BRAND_WITH_UPC">品牌 + 本地 UPC 条码池自动领用核销（重试幂等不浪费）</option>
+                    </select>
+                  </label>
+                  <label><span>店铺品牌英文名</span>
+                    <input type="text" id="brandName" placeholder="Generic 或店铺备案品牌名" value="Generic" />
+                  </label>
+                  <label><span>内衣风控挡位</span>
+                    <select id="riskMode">
+                      <option value="MAINSTREAM_AD_SAFE">主流内衣保广告挡位（严拦成人词/Exotic节点 + 拦EPA杀菌词）</option>
+                      <option value="EXOTIC_RELAXED">Exotic 情趣节点挡位（放宽情趣词，仅拦TRO商标与EPA法规词）</option>
+                    </select>
+                  </label>
+                  <label><span>异构 Seller SKU 掩码模板</span>
+                    <div class="inline-row">
+                      <input type="text" id="skuMask" value="" placeholder="留空自动分配每店不同掩码（如 UW_{HASH6}_{IDX2}）" />
+                      <button type="button" id="previewSkuBtn" class="btn btn-sm">预览</button>
+                    </div>
+                    <small id="skuPreviewHint" class="muted">可用占位符: {RAND4} {HASH6} {CHAR2} {DATE_MMDD} {YEAR} {SEQ3} {IDX2}</small>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 3. FBM 履约默认参数与 AI 文案切入角 -->
+              <div class="stores-form-group">
+                <div class="stores-group-head">
+                  <span class="stores-group-title">3. FBM 履约默认参数与文案切入角</span>
+                  <span class="muted" style="margin:0;">新店默认备货期 5 天</span>
+                </div>
+                <div class="stores-form-grid-4">
+                  <label><span>FBM 备货期 (天)</span>
+                    <input type="number" id="handlingTime" value="5" min="1" max="30" />
+                  </label>
+                  <label><span>后台运费模板名称</span>
+                    <input type="text" id="shippingTemplate" value="Migrated Template" />
+                  </label>
+                  <label><span>子体随机库存下限</span>
+                    <input type="number" id="stockMin" value="55" min="1" />
+                  </label>
+                  <label><span>子体随机库存上限</span>
+                    <input type="number" id="stockMax" value="135" min="1" />
+                  </label>
+                  <label class="full-span"><span>本店 AI 文案叙事切入角</span>
+                    <input type="text" id="copyAngle" value="日常无痕贴身与全天候透气亲肤" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="stores-form-footer">
+                <span id="storeFormModeHint" class="muted" style="margin:0;">当前模式：新建紫鸟店铺档案</span>
+                <div class="inline-row">
+                  <button type="button" id="resetStoreFormBtn" class="btn">清空新建</button>
+                  <button type="submit" id="saveStoreSubmitBtn" class="btn btn-primary">✓ 保存店铺档案</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部可折叠本地 UPC / EAN 条码池 -->
+      <details id="upcPoolDetails" class="upc-collapse-card">
+        <summary class="upc-collapse-summary">
+          <div class="upc-collapse-left">
+            <strong>🏷️ 本地 UPC / EAN 条码池（幂等领用不浪费）</strong>
+            <span id="upcPoolSummaryBadge" class="badge badge-ok">余量 0</span>
+            <span class="muted" style="margin:0;">免码店铺无需展开；仅「品牌 + 本地 UPC 条码池」模式点此展开批量导码</span>
+          </div>
+          <span class="upc-collapse-chevron">
+            <span class="upc-collapse-chevron-closed">▼ 展开导入条码</span>
+            <span class="upc-collapse-chevron-open">▲ 收起条码池</span>
+          </span>
+        </summary>
+        <div class="upc-collapse-body">
+          <p class="muted" style="margin:0 0 8px;">仅对设为「品牌 + 本地 UPC 条码池」的店铺生效。支持直接粘贴 12 位 UPC 或 13 位 EAN（每行一个或逗号分隔），自动去重。</p>
+          <textarea id="barcodeInput" rows="4" placeholder="粘贴 12 位 UPC 或 13 位 EAN 条码..."></textarea>
+          <div class="inline-row" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap;">
+            <span id="barcodeImportMsg" class="muted" style="margin:0;"></span>
+            <button type="button" id="importBarcodesBtn" class="btn btn-primary">＋ 批量导入条码池</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Tab 2: 工厂导表与在线填款 -->
+    <section id="tab-import" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h3>导表与在线填款录入（免做表格 / 千款总表双模式）</h3>
+            <p class="muted"><strong>逐款在线录入（不限条数）：</strong>直接用「在线填款」填 A/B/C 产品（含变体关系、变体标题、免 UPC 与产品详情必填项），一键生成表格并入库；<strong>1000+ 款批量：</strong>切到「导入 Excel / 已入库货盘」一次性解析。<br/>
+            <code>竞品ASIN</code> 留空走预设类目，填子体 ASIN 走「复制商品信息」100% 继承类目。</p>
+          </div>
+        </div>
+
+        <div class="builder-topbar">
+          <div class="mode-switch" role="group" aria-label="录入方式切换">
+            <button type="button" id="modeBtnBuilder" class="mode-btn active" aria-pressed="true">📝 在线填款录入（免做表格 · 推荐）</button>
+            <button type="button" id="modeBtnExcel" class="mode-btn" aria-pressed="false">📊 导入 Excel / 已入库货盘 (<span id="modeExcelStylesCount">0</span>)</button>
+          </div>
+          <div class="builder-shared-imgroot">
+            <div class="imgroot-label-row">
+              <label for="imageScopeSelect" class="field-label">配图店铺与图库目录</label>
+              <span id="imageScopeHint" class="muted imgroot-scope-hint">多店防关联：按各店紫鸟目录自动隔离读 店铺\产品图片\款号\颜色\</span>
+            </div>
+            <div class="inline-row imgroot-controls-row">
+              <select id="imageScopeSelect" class="img-scope-select" aria-label="配图店铺与图库模式"></select>
+              <input type="text" id="imageRootDirInput" placeholder="例如：G:\11.23紫鸟\ziniao browser（或大类图库总目录）" autocorrect="off" spellcheck="false" />
+              <button type="button" id="pickImageRootBtn" class="btn btn-sm">📂 选择路径</button>
+              <button type="button" id="rescanImagesBtn" class="btn btn-sm">重新扫描全部款图片</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模式 1：在线按款填表器（方案 A 默认激活） -->
+        <div id="importModeBuilder" class="mode-panel">
+          <form id="onlineBuilderForm" novalidate aria-label="在线按款填表录入">
+            <div class="builder-template-hero" aria-label="选择类目模板并新增产品">
+              <div class="builder-template-hero-head">
+                <div class="builder-template-hero-title">
+                  <span class="builder-template-hero-icon" aria-hidden="true">📐</span>
+                  <strong>第一步：选择类目必填模板，新增产品</strong>
+                </div>
+                <div class="inline-row" style="gap:8px;">
+                  <span id="builderSelectedTemplateMeta" class="builder-template-hero-meta"></span>
+                  <button type="button" id="builderGotoBlueprintsBtn" class="btn btn-sm">⚙️ 管理模板 ↗</button>
+                </div>
+              </div>
+              <div class="builder-template-hero-controls">
+                <select id="builderAddTemplateSelect" class="builder-template-pick" aria-label="选择新产品使用的类目必填模板" title="选择新建产品使用的类目必填模板"></select>
+                <button type="button" id="builderAddProductBtn" class="btn btn-primary builder-add-cta">＋ 按此模板新增产品</button>
+              </div>
+            </div>
+            <div class="builder-toolbar">
+              <div class="inline-row" style="flex-wrap:wrap;">
+                <button type="button" id="builderToggleAllBtn" class="btn" aria-expanded="true">全部收起</button>
+                <button type="button" id="builderClearDraftBtn" class="btn">清空草稿</button>
+                <label class="inline-row builder-check-label builder-select-all-pill" for="builderSelectAllCb" title="勾选/取消全部产品">
+                  <input type="checkbox" id="builderSelectAllCb" checked />
+                  <span id="builderSelectedCountText">已选 1 / 1 款</span>
+                </label>
+                <button type="button" id="builderSelectReadyBtn" class="btn btn-sm" title="只勾选必填项已全部填完的产品">✓ 只选已填完 (0)</button>
+              </div>
+              <div class="inline-row" style="flex-wrap:wrap;">
+                <button type="button" id="builderDownloadXlsxBtn" class="btn">⬇ 仅生成并下载 Excel (.xlsx)</button>
+                <label class="inline-row builder-check-label" for="builderAlsoDownloadCb">
+                  <input type="checkbox" id="builderAlsoDownloadCb" />
+                  <span>入库时顺便下载 .xlsx 备份</span>
+                </label>
+                <button type="submit" id="builderSubmitBtn" class="btn btn-primary">🚀 一键生成表格并导入货盘</button>
+              </div>
+            </div>
+
+            <div id="builderStatusBox" class="alert-box hidden" role="status" aria-live="polite"></div>
+            <div id="builderProductsList" class="builder-products-list"></div>
+          </form>
+        </div>
+
+        <!-- 模式 2：千款批量导入 Excel / 目录（按前后步骤 1→2→3 引导） -->
+        <div id="importModeExcel" class="mode-panel hidden">
+          <div class="import-flow-steps">
+            <div class="flow-step-box">
+              <div class="flow-step-head">
+                <div class="flow-step-title">
+                  <span class="step-badge">1</span>
+                  <span>第 1 步 · 准备表格模板与默认品类</span>
+                </div>
+                <span class="muted">首次导表先选择类目，再下载对应样表；未填品类列时采用默认类目</span>
+              </div>
+              <div class="flow-prep-grid">
+                <div class="flow-subcard">
+                  <div>
+                    <div class="flow-subcard-head">
+                      <span>① 下载类目专属样表 (.xlsx)</span>
+                    </div>
+                    <p class="muted" style="margin-top:4px;">红标 22 列为亚马逊必填，支持中英文表头、单轴/双轴变体及多行子体定价</p>
+                  </div>
+                  <a id="sampleXlsxDownloadLink" href="/api/import/sample.xlsx" class="btn" style="align-self:flex-start;">⬇ 下载标准 36 列样表 (.xlsx)</a>
+                  <a href="/api/import/sample.xlsx" class="muted">经典 36 列内衣样表</a>
+                </div>
+                <div class="flow-subcard">
+                  <div>
+                    <div class="flow-subcard-head" style="gap:8px;flex-wrap:wrap;">
+                      <label for="importSubCatSelect">② 默认细分子类目</label>
+                      <div class="inline-row" style="gap:6px;">
+                        <span class="subcat-search-wrap" style="width:180px;">
+                          <input type="text" id="importSubCatSearch" placeholder="🔍 搜索品类 / 节点ID..." style="padding:4px 8px;font-size:12px;" />
+                          <button type="button" id="importSubCatSearchClear" class="subcat-search-clear hidden" title="清空搜索" aria-label="清空搜索">✕</button>
+                        </span>
+                        <button type="button" id="openSubCatModalBtn" class="btn btn-sm">+ 新增/管理品类</button>
+                      </div>
+                    </div>
+                    <p class="muted" style="margin-top:4px;">当 Excel 表格中未填写「细分品类」列时，自动采用此默认类目节点</p>
+                  </div>
+                  <select id="importSubCatSelect"></select>
+                  <div id="importSubCatPathPreview" class="subcat-path-preview"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-step-arrow" aria-hidden="true">↓</div>
+
+            <div class="flow-step-box">
+              <div class="flow-step-head">
+                <div class="flow-step-title">
+                  <span class="step-badge">2</span>
+                  <span>第 2 步 · 导入表格或产品目录（二选一）</span>
+                </div>
+                <span class="muted">支持 1 张总表批量解析 1000+ 款，也支持单款「表 + 图放一起」直接导入</span>
+              </div>
+              <div class="flow-method-grid">
+                <div class="flow-subcard flow-subcard-primary">
+                  <div>
+                    <div class="flow-subcard-head">
+                      <label for="excelFileInput">方式 A · 批量导入 1 张工厂 Excel 总表</label>
+                      <span class="badge badge-info">推荐 · 千款通用</span>
+                    </div>
+                    <p class="muted" style="margin-top:4px;">按顶部「全局图片总目录\款号\颜色\」自动 1 对 1 挂图</p>
+                  </div>
+                  <div class="inline-row">
+                    <input type="file" id="excelFileInput" accept=".xlsx,.csv,.tsv" />
+                    <button type="button" id="importExcelBtn" class="btn btn-primary">立即解析并匹配图片</button>
+                  </div>
+                </div>
+                <div class="flow-subcard">
+                  <div>
+                    <div class="flow-subcard-head">
+                      <label for="productDirInput">方式 B · 导入「表 + 图放一起」的产品目录</label>
+                      <span class="badge badge-dark">单款 / 上级目录</span>
+                    </div>
+                    <p class="muted" style="margin-top:4px;">目录内直接放 Excel 表格和颜色图片子文件夹（如 ...\产品图片\BR-2602）</p>
+                  </div>
+                  <div class="inline-row">
+                    <input type="text" id="productDirInput" placeholder="例如：...\产品图片\BR-2602（目录内放表格与颜色文件夹）" />
+                    <button type="button" id="pickProductDirBtn" class="btn btn-sm">📂 选择路径</button>
+                    <button type="button" id="importProductDirBtn" class="btn">📦 一键导入产品目录</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="importWarningsBox" class="alert-box hidden"></div>
+
+        <!-- 共享常用快捷下拉选项 -->
+        <datalist id="dl-fabric">
+          <option value="85%锦纶, 15%氨纶"></option>
+          <option value="82%锦纶, 18%氨纶"></option>
+          <option value="95%棉, 5%氨纶"></option>
+          <option value="90%莫代尔, 10%氨纶"></option>
+          <option value="80%涤纶, 20%氨纶"></option>
+        </datalist>
+        <datalist id="dl-style">
+          <option value="无痕">Seamless</option>
+          <option value="日常">Everyday</option>
+          <option value="经典">Classic</option>
+          <option value="休闲">Casual</option>
+          <option value="蕾丝">Lace</option>
+          <option value="运动">Sporty</option>
+          <option value="聚拢">Push-Up</option>
+          <option value="简约">Minimalist</option>
+          <option value="复古">Vintage</option>
+          <option value="波西米亚">Bohemian</option>
+        </datalist>
+        <datalist id="dl-item-style">
+          <option value="法式半杯文胸">Balconette</option>
+          <option value="抹胸文胸">Bandeau</option>
+          <option value="无钢圈背心文胸">Bralette</option>
+          <option value="吊带背心文胸">Cami</option>
+          <option value="半杯文胸">Demi</option>
+          <option value="全罩杯">Full-Coverage</option>
+          <option value="长款文胸">Longline</option>
+          <option value="显小文胸">Minimiser</option>
+          <option value="模杯文胸">Molded</option>
+          <option value="无垫薄杯">Non-Padded</option>
+          <option value="哺乳文胸">Nursing</option>
+          <option value="加厚衬垫">Padded</option>
+          <option value="深V文胸">Plunge</option>
+          <option value="聚拢文胸">Push-Up</option>
+          <option value="无痕文胸">Seamless</option>
+          <option value="运动文胸">Sports</option>
+          <option value="隐形粘贴文胸">Stick-On</option>
+          <option value="T恤文胸">T-Shirt</option>
+          <option value="比基尼内裤">Bikini</option>
+          <option value="三角裤">Brief</option>
+          <option value="低腰平角裤">Hipster</option>
+          <option value="平角裤">Boyshort</option>
+          <option value="丁字裤">Thong</option>
+          <option value="巴西裤">Cheeky</option>
+          <option value="塑身连体衣">Bodysuit</option>
+        </datalist>
+        <datalist id="dl-special-size">
+          <option value="标准">Standard</option>
+          <option value="大码">Plus Size</option>
+          <option value="小码">Petite</option>
+          <option value="高个">Tall</option>
+          <option value="孕妇">Maternity</option>
+        </datalist>
+        <datalist id="dl-closure">
+          <option value="后排扣">Hook &amp; Eye</option>
+          <option value="套头">Pull-On</option>
+          <option value="前卡扣">Clips</option>
+          <option value="前磁扣">Magnetic</option>
+          <option value="搭扣">Buckle</option>
+          <option value="纽扣">Button</option>
+          <option value="魔术贴">Hook &amp; Loop</option>
+          <option value="粘贴">Adhesive</option>
+          <option value="按扣">Snap</option>
+          <option value="系带">Tie</option>
+          <option value="拉链">Zipper</option>
+        </datalist>
+        <datalist id="dl-strap">
+          <option value="可调节肩带">Adjustable</option>
+          <option value="固定双肩带">Non-Adjustable</option>
+          <option value="可拆卸肩带">Convertible</option>
+          <option value="无肩带">Strapless</option>
+          <option value="工字背">Racerback</option>
+          <option value="挂脖">Halter</option>
+          <option value="隐形肩带">Invisible</option>
+          <option value="单肩斜肩带">One Shoulder</option>
+          <option value="细肩带">Spaghetti</option>
+        </datalist>
+        <datalist id="dl-underwire">
+          <option value="无钢圈">Wire Free</option>
+          <option value="有钢圈">Wired</option>
+        </datalist>
+        <datalist id="dl-back-style">
+          <option value="U型背">U-Back</option>
+          <option value="工字背">Racerback</option>
+          <option value="交叉背">Criss-Cross Back</option>
+          <option value="T字背">T-Back</option>
+          <option value="Y型背">Y-Back</option>
+          <option value="V型背">V-Back</option>
+          <option value="系带背">Strappy Back</option>
+          <option value="绑带背">Tie Back</option>
+          <option value="镂空背">Keyhole Back</option>
+          <option value="无背">Backless</option>
+        </datalist>
+        <datalist id="dl-bra-design">
+          <option value="T恤日常文胸">T-Shirt</option>
+          <option value="定型模杯文胸">Contour</option>
+          <option value="法式无钢圈薄款">Bralette</option>
+          <option value="聚拢文胸">Push-Up</option>
+          <option value="运动文胸">Sports</option>
+          <option value="抹胸文胸">Bandeau</option>
+          <option value="显小收胸文胸">Minimizer</option>
+          <option value="U型深V文胸">U-Plunge</option>
+          <option value="长款收腹文胸">Longline</option>
+          <option value="美背矫正文胸">Posture</option>
+          <option value="哺乳文胸">Nursing</option>
+          <option value="孕妇文胸">Maternity</option>
+          <option value="隐形粘贴胸贴">Adhesive</option>
+          <option value="少女发育文胸">Training</option>
+          <option value="术后义乳文胸">Mastectomy</option>
+        </datalist>
+        <datalist id="dl-rise">
+          <option value="高腰">High Rise</option>
+          <option value="中腰">Mid Rise</option>
+          <option value="低腰">Low Rise</option>
+        </datalist>
+      </div>
+
+      <div id="importedStylesCard" class="card hidden" style="margin-top:16px;">
+        <div class="section-head">
+          <div>
+            <div class="flow-step-title">
+              <span class="step-badge step-badge-green">3</span>
+              <h3 style="margin:0;">第 3 步 · 核对已导入工厂源货盘（<span id="stylesCountLabel">0</span> 款）</h3>
+            </div>
+            <p class="muted" style="margin-top:4px;">核对每款配图张数、可按款绑定竞品 ASIN 或点「✏️ 编辑」微调，确认无误后进入下一步</p>
+          </div>
+          <button id="gotoFissionBtn" class="btn btn-primary">下一步：生成英文文案并选店下发 →</button>
+        </div>
+        <table class="data-table styles-table">
+          <thead>
+            <tr>
+              <th>款号</th>
+              <th>中文品名</th>
+              <th>上架方式 / 竞品ASIN</th>
+              <th>标准化面料成分 (FTC合规)</th>
+              <th>颜色 × 尺码数</th>
+              <th>锁死美金价</th>
+              <th>产品独立图片目录 &amp; 配图状态</th>
+              <th>已裂变店数</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="stylesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 3: 一货多店裂变与风控放行 -->
+    <section id="tab-fission" class="tab-panel">
+      <div class="card">
+        <h3>批量执行「一货多店防关联裂变 + 内衣三合一风控体检」</h3>
+        <div id="fissionContextBanner" class="fission-context-banner hidden"></div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <div class="fission-col-head">
+              <strong>1. 选择要裂变的源款号：</strong>
+              <div class="inline-row" style="gap:6px;">
+                <button type="button" id="fissionSelectRecentStylesBtn" class="btn btn-sm">★ 仅选刚导入</button>
+                <button type="button" id="fissionSelectAllStylesBtn" class="btn btn-sm">全选</button>
+                <button type="button" id="fissionClearStylesBtn" class="btn btn-sm">清空</button>
+              </div>
+            </div>
+            <div id="fissionStylesChecklist" class="checklist-box"></div>
+          </div>
+          <div>
+            <div class="fission-col-head">
+              <strong>2. 选择目标分发紫鸟店铺：</strong>
+              <div class="inline-row" style="gap:6px;">
+                <button type="button" id="fissionSyncScopeStoreBtn" class="btn btn-sm">📌 同步 ② 步店铺</button>
+                <button type="button" id="fissionSelectAllStoresBtn" class="btn btn-sm">全选</button>
+              </div>
+            </div>
+            <div id="fissionStoresChecklist" class="checklist-box"></div>
+          </div>
+        </div>
+        <div id="fissionSelectionSummary" class="fission-selection-summary muted">请选择至少 1 个源款号和 1 家目标店铺</div>
+        <div class="inline-row" style="margin-top:10px;">
+          <button id="runFissionBtn" class="btn btn-primary">⚡ 一键生成多店差异化任务包</button>
+          <button id="releaseAllPassedBtn" class="btn btn-success">🚀 将勾选/通过风控的草稿一键下发紫鸟队列</button>
+          <span id="fissionStatusMsg" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="section-head">
+          <div>
+            <h3 style="margin:0;">各店裂变任务明细与三合一风控结果</h3>
+            <p class="muted" style="margin:3px 0 0;font-size:12px;">每条任务的「<strong>#任务号 + 原款号 + 异构父 SKU</strong>」与紫鸟扩展控制台一一对应，点绿色下发按钮后紫鸟侧点刷新即可核对。</p>
+          </div>
+          <div class="inline-row">
+            <select id="filterTaskStore"><option value="">全部店铺</option></select>
+            <select id="filterTaskStatus">
+              <option value="">全部状态</option>
+              <option value="DRAFT">草稿待放行 (DRAFT)</option>
+              <option value="GUARD_BLOCKED">风控红线拦截 (GUARD_BLOCKED)</option>
+              <option value="QUEUED_BUILD">紫鸟待建档 (QUEUED_BUILD)</option>
+              <option value="BUILT_WAITING_IMAGES">已建档待配图 (BUILT_WAITING_IMAGES)</option>
+              <option value="COMPLETED">已上架完结 (COMPLETED)</option>
+              <option value="FAILED_SKIPPED">单款报错跳过 (FAILED_SKIPPED)</option>
+            </select>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAllTasksCb" /></th>
+              <th>店铺</th>
+              <th>任务号 / 原款号</th>
+              <th>异构父 SKU</th>
+              <th>尺码控件</th>
+              <th>差异化英文标题</th>
+              <th>子体 / 售价 / 配图</th>
+              <th>三合一风控体检</th>
+              <th>队列状态 / 时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tasksTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 4: 紫鸟两段式队列监控 -->
+    <section id="tab-queue" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h3>紫鸟自建私有插件 · 两段式执行实时看板</h3>
+            <p class="muted">在紫鸟管理后台「插件中心 → 自建插件」上传本系统的 <code>ziniao-extension.zip</code>，打开对应店铺后台粘贴店铺口令点开始即可自动跑完「第一棒建变体矩阵 → 第二棒 Image Manager 按颜色传脱敏图」。</p>
+          </div>
+          <div class="inline-row" style="gap:8px;flex-wrap:wrap;">
+            <span id="liveSyncIndicator" class="live-sync-pill" title="总控台每 5 秒自动读取紫鸟回执并弹窗提醒，无需手动刷新">🟢 每 5 秒自动同步</span>
+            <button id="refreshQueueBtn" class="btn">🔄 刷新进度</button>
+          </div>
+        </div>
+        <div id="storeQueueCards" class="grid-3" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="section-head">
+          <div>
+            <h3 style="margin:0;">🚨 任务错误原因与跨电脑/网络环境诊断明细</h3>
+            <p class="muted" style="margin:4px 0 0;font-size:12px;">自动汇总每次演练或正式建档的报错分类、具体红框字段、窗口是否最小化、电脑硬件与网络延迟，方便多环境对比排查。</p>
+          </div>
+          <div class="inline-row" style="gap:8px;flex-wrap:wrap;">
+            <select id="diagFilterSelect" style="width:auto;min-width:160px;">
+              <option value="ISSUES">仅看报错 / 异常提醒</option>
+              <option value="ALL">全部有诊断记录的任务</option>
+            </select>
+            <button type="button" id="copyAllDiagBtn" class="btn btn-sm btn-primary">📋 复制全部异常报告</button>
+          </div>
+        </div>
+        <div class="table-scroll" style="margin-top:10px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>店铺</th>
+                <th>任务号 / 原款号</th>
+                <th>错误分类</th>
+                <th>具体原因与排查建议</th>
+                <th>电脑与网络环境</th>
+                <th>耗时 / 时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="queueDiagTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: 异构 SKU 反查与大模型配置 -->
+    <section id="tab-lookup" class="tab-panel">
+      <div class="card">
+          <div class="section-head">
+            <h3>全店铺异构 SKU ↔ 工厂原款号秒查</h3>
+            <a id="exportSkuMappingsLink" href="/api/sku-mappings/export.xlsx" class="btn btn-primary">⬇ 导出全店对照表 (.xlsx)</a>
+          </div>
+          <div class="inline-row" style="margin:10px 0;">
+            <input type="text" id="skuSearchInput" placeholder="输入亚马逊订单 Seller SKU / ASIN / 工厂款号 秒查原款颜色尺码..." />
+            <select id="skuStatusFilter" style="width:auto; min-width:155px;">
+              <option value="">全部记录（含草稿/队列）</option>
+              <option value="SUCCESS">仅看已执行成功（已建档/完结）</option>
+              <option value="COMPLETED">仅看已上架完结</option>
+            </select>
+            <button id="skuSearchBtn" class="btn">查询</button>
+            <button type="button" id="expandAllSkuBtn" class="btn btn-sm">全部展开</button>
+            <button type="button" id="collapseAllSkuBtn" class="btn btn-sm">全部收起</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table sku-lookup-table">
+              <thead>
+                <tr>
+                  <th>店铺</th>
+                  <th>亚马逊 Seller SKU</th>
+                  <th>执行状态</th>
+                  <th>ASIN</th>
+                  <th>工厂原款号</th>
+                  <th>颜色 / 尺码</th>
+                  <th>美金价 / UPC</th>
+                  <th>上架 / 生成日期</th>
+                </tr>
+              </thead>
+              <tbody id="skuLookupBody"></tbody>
+            </table>
+          </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+          <h3>纯文本大模型与拟人节奏配置</h3>
+          <p class="muted">不填 API Key 时系统自动采用内置高保真内衣多店规则引擎离线裂变；填写后调用大模型做深度错位改写（纯文本不传私有原图）。</p>
+          <div class="inline-row" style="margin-bottom:10px;">
+            <span class="muted">快捷预设：</span>
+            <button type="button" class="btn btn-sm llm-preset" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+            <button type="button" class="btn btn-sm llm-preset" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">通义千问</button>
+            <button type="button" class="btn btn-sm llm-preset" data-url="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI</button>
+          </div>
+          <form id="settingsForm" class="form-grid">
+            <label class="full-span">OpenAI 兼容接口 Base URL
+              <input type="text" id="llmBaseUrl" placeholder="https://api.deepseek.com/v1" />
+            </label>
+            <label>模型名称 (Model)
+              <input type="text" id="llmModel" placeholder="deepseek-chat" />
+            </label>
+            <label>API Key（本地加密落盘）
+              <input type="password" id="llmApiKey" placeholder="留空则使用离线高保真规则裂变" />
+            </label>
+            <label>款间最小随机休息秒数
+              <input type="number" id="minTaskIntervalSec" value="25" min="5" />
+            </label>
+            <label>款间最大随机休息秒数
+              <input type="number" id="maxTaskIntervalSec" value="65" min="10" />
+            </label>
+            <label class="full-span">第一棒建档后进 Image Manager 配图最小缓冲秒数（等亚马逊生成子体）
+              <input type="number" id="imageWaitBufferSec" value="180" min="0" />
+            </label>
+            <label class="full-span"><span class="field-label">紫鸟各店铺本地主目录（配置后自动将任务直投进各店自己的紫鸟原生文件夹 <code>\自动上架队列</code>，选目录无需粘贴路径且零跨目录风险）</span>
+              <div class="inline-row">
+                <input type="text" id="ziniaoBrowserRoot" placeholder="例如：G:\11.23紫鸟\ziniao browser" />
+                <button type="button" id="pickZiniaoRootBtn" class="btn btn-sm">📂 选择路径</button>
+              </div>
+            </label>
+            <div class="form-actions full-span">
+              <button type="submit" class="btn btn-primary">保存系统配置</button>
+              <span id="settingsSaveMsg" class="muted"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    <!-- Tab 6: 类目与必填模板中心 -->
+    <section id="tab-blueprints" class="tab-panel">
+      <div class="card remote-scan-card" id="remoteScanCard">
+        <h3>🧭 一键输入竞品 ASIN 自动采集新类目必填模板</h3>
+        <p class="muted">选择一家已打开紫鸟并绑定本店可写目录的店铺，采回的公开类目模板供所有店铺共用。采集不会主动保存草稿或提交商品。</p>
+        <div class="remote-scan-inputs">
+          <label>采集用紫鸟店铺<select id="remoteScanStoreSelect"><option value="">请选择店铺</option></select></label>
+          <label>竞品子体 ASIN 或商品链接<input type="text" id="remoteScanAsin" placeholder="例如 B0XXXXXXXX 或 https://www.amazon.com/dp/..." /></label>
+        </div>
+        <div class="inline-row remote-scan-actions"><button type="button" class="btn btn-primary" id="remoteScanStartBtn">🚀 一键自动打开紫鸟后台并采集模板</button><button type="button" class="btn" id="remoteScanCancelBtn" disabled>取消未接单请求</button></div>
+        <div id="remoteScanSteps" class="remote-scan-steps hidden" aria-label="采集进度步骤"></div>
+        <div id="remoteScanProgress" class="remote-scan-progress hidden" role="status" aria-live="polite"></div>
+        <div id="remoteScanActions" class="inline-row remote-scan-actions"></div>
+      </div>
+      <div id="pendingBlueprintsBanner" class="card blueprint-pending hidden" aria-live="polite"></div>
+      <div id="blueprintTemplatesCard" class="card blueprint-center">
+        <div class="section-head"><h3>📚 类目必填模板总览</h3><span class="muted" id="subCatSelectedHint"></span><button type="button" id="importScanJsonBtn" class="btn btn-primary">导入紫鸟扫描 JSON</button></div>
+        <div class="subcat-search-wrap blueprint-center-search"><input type="text" id="blueprintCenterSearch" placeholder="🔍 搜索中文名 / 英文名 / 路径 / 节点 ID..." aria-label="搜索类目与模板" /><button type="button" id="blueprintCenterSearchClear" class="subcat-search-clear hidden" aria-label="清空搜索">✕</button></div>
+        <div id="blueprintCenterFilterBar" class="blueprint-filter-bar" aria-label="模板类型筛选">
+          <button type="button" class="blueprint-filter-pill active" data-bp-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="blueprint-filter-pill" data-bp-filter="custom" aria-pressed="false">📐 扫描与自定义模板</button>
+          <button type="button" class="blueprint-filter-pill" data-bp-filter="builtin" aria-pressed="false">📦 系统内置</button>
+          <button type="button" class="blueprint-filter-pill" data-bp-filter="legacy" aria-pressed="false">🏷 旧版纯节点</button>
+        </div>
+        <div id="blueprintTemplatesList" class="blueprint-template-list"></div>
+        <div id="blueprintCenterMsg" class="muted" role="status"></div>
+      </div>
+      <details id="legacyCategoryToolsDetails" class="card blueprint-legacy-details">
+        <summary>⚙️ 进阶 / 兼容工具：普通浏览器前台辅助采集 · 手动新增/编辑旧版纯路径节点</summary>
+        <div class="blueprint-legacy-body">
+          <h3>＋ 新增 / 采集产品品类</h3>
+          <p class="muted" style="margin:6px 0 12px;">
+            新增后立即保存到本地数据库并热更新全部下拉框，无需重启服务。配套浏览器扩展 <code>amz-collector-extension-v1.0.0.zip</code> 可在逛亚马逊商品页时一键采集并自动跳回本页。
+          </p>
+
+          <div class="collector-quick-box">
+            <label for="subCatCompetitorAsin" class="collector-quick-label">
+              🌐 快捷采集：输入 1 个或多个竞争对手 ASIN 码并用普通浏览器打开
+            </label>
+            <div class="inline-row" style="gap:8px;align-items:flex-start;">
+              <textarea id="subCatCompetitorAsin" rows="2" placeholder="支持单个或多个 ASIN（用逗号、空格或换行隔开，如：B0FCFRVM2D, B0HPXJC87W）" style="flex:1;min-height:48px;resize:vertical;" autocorrect="off" spellcheck="false"></textarea>
+              <button type="button" id="subCatOpenBrowserBtn" class="btn btn-primary btn-sm" style="flex-shrink:0;">🌐 浏览器打开 / 批量采集</button>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:6px;">
+              填 1 个 ASIN 时打开商品页供查看，点右下角「🏷️ 类目采集助手」推送回本页；填多个 ASIN 时将自动依次采集类目并关闭临时标签页。
+            </div>
+          </div>
+
+          <div class="builder-grid-2" style="gap:10px;">
+            <div class="builder-field">
+              <label for="subCatCnName"><span><span class="req-mark">*</span>中文品名</span></label>
+              <input type="text" id="subCatCnName" placeholder="如：女士吊带睡裙" />
+            </div>
+            <div class="builder-field">
+              <label for="subCatEnName"><span><span class="req-mark">*</span>英文品名</span></label>
+              <input type="text" id="subCatEnName" placeholder="如：Chemises & Negligees" />
+            </div>
+            <div class="builder-field full-span">
+              <label for="subCatPathEn"><span><span class="req-mark">*</span>完整英文类目路径（支持直接粘贴 › 或 &gt; 分隔）</span></label>
+              <input type="text" id="subCatPathEn" placeholder="如：Clothing, Shoes & Jewelry›Women›Clothing›Lingerie, Sleep & Lounge›Lingerie›Chemises & Negligees" />
+            </div>
+            <div class="builder-field full-span">
+              <label for="subCatPathZh"><span>完整中文类目路径（选填，用于下拉框下方中英对照）</span></label>
+              <input type="text" id="subCatPathZh" placeholder="如：服饰鞋包›女士›服装›内衣睡衣家居服›内衣›吊带睡裙" />
+            </div>
+            <div class="builder-field">
+              <label for="subCatBrowseNodeId"><span>节点 ID / Browse Node ID（选填）</span></label>
+              <input type="text" id="subCatBrowseNodeId" placeholder="如：1044968（走竞品ASIN可留空）" />
+            </div>
+            <div class="builder-field">
+              <label for="subCatSizeMode"><span>尺码制式</span></label>
+              <select id="subCatSizeMode">
+                <option value="ALPHA">字母码（S / M / L / XL，适用于内裤/打底裤/塑身衣/睡衣）</option>
+                <option value="AUTO">文胸码（34B / 36C 等，适用于文胸）</option>
+                <option value="GENERIC">通用规格（非服饰）</option>
+              </select>
+            </div>
+            <div class="builder-field full-span">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="subCatIsExotic" style="width:auto;" />
+                <span>属于成人情趣受限节点（主流保广告模式将拦截提示）</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="subCatModalMsg" class="muted" style="margin-top:8px;min-height:18px;"></div>
+
+          <div class="inline-row" style="margin-top:10px;justify-content:flex-end;gap:8px;">
+            <button type="button" id="subCatSaveBtn" class="btn btn-primary">✓ 保存并立即生效</button>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- 跨类目模板编辑与扫描导入 -->
+  <div id="blueprintEditorModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="blueprintEditorTitle">
+    <div class="modal-card blueprint-editor-card">
+      <div class="section-head"><h3 id="blueprintEditorTitle">编辑类目蓝图</h3><button type="button" id="closeBlueprintEditorBtn" class="btn btn-sm">关闭</button></div>
+      <div id="blueprintEditorBody"></div>
+      <div id="blueprintEditorMsg" role="status" class="muted"></div>
+      <div class="inline-row blueprint-actions"><button type="button" id="saveBlueprintBtn" class="btn btn-primary">保存并锁定模板</button></div>
+    </div>
+  </div>
+  <div id="scanJsonModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="scanJsonTitle">
+    <div class="modal-card">
+      <div class="section-head"><h3 id="scanJsonTitle">导入紫鸟扫描 JSON</h3><button type="button" id="closeScanJsonBtn" class="btn btn-sm">关闭</button></div>
+      <label>选择本地 JSON<input type="file" id="scanJsonFile" accept=".json,application/json" /></label>
+      <label>或粘贴扫描 JSON<textarea id="scanJsonText" rows="12" spellcheck="false"></textarea></label>
+      <div id="scanJsonMsg" role="status" class="muted"></div>
+      <div class="inline-row blueprint-actions"><button type="button" id="compileScanJsonBtn" class="btn btn-primary">编译并核对模板</button></div>
+    </div>
+  </div>
+
+  <!-- 任务详情审阅/原位手改弹窗 -->
+  <div id="taskModal" class="overlay hidden">
+    <div class="modal-card">
+      <div class="section-head">
+        <h3 id="modalTitle">审阅与微调店铺裂变任务</h3>
+        <button id="closeModalBtn" class="btn btn-sm">✕ 关闭</button>
+      </div>
+      <input type="hidden" id="editTaskId" />
+      <div id="modalGuardReport" class="alert-box" style="margin:10px 0;"></div>
+      <div class="form-grid">
+        <label class="full-span"><span id="editEnTitleLabel">英文商品名称 (Item Name, ≤75 字符)</span>
+          <input type="text" id="editEnTitle" />
+        </label>
+        <label id="editEnHighlightsWrap" class="full-span">商品亮点 (Product Highlights, &le;125 字符，特性短语逗号分隔)
+          <input type="text" id="editEnHighlights" />
+        </label>
+        <label class="full-span">五点描述 (Bullet Points 1~5，每行一条)
+          <textarea id="editEnBullets" rows="6"></textarea>
+        </label>
+        <label class="full-span">商品描述 (Product Description)
+          <textarea id="editEnDesc" rows="3"></textarea>
+        </label>
+        <label class="full-span">后台搜索词 (Generic Keywords, &lt;249 Bytes)
+          <input type="text" id="editEnSearchTerms" />
+        </label>
+      </div>
+      <div id="modalVariantsPreview" class="variants-preview"></div>
+      <div class="inline-row" style="margin-top:12px; justify-content:flex-end;">
+        <button id="saveTaskDraftBtn" class="btn">保存并重过风控体检</button>
+        <button id="saveAndQueueTaskBtn" class="btn btn-success">✓ 保存并直接放行入紫鸟队列</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 任务报错原因与跨环境诊断详情弹窗 -->
+  <div id="diagModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="diagModalTitle">
+    <div class="modal-card">
+      <div class="section-head">
+        <h3 id="diagModalTitle" style="margin:0;">🩺 任务报错原因与环境诊断</h3>
+        <button type="button" id="closeDiagModalBtn" class="btn btn-sm">✕ 关闭</button>
+      </div>
+      <div id="diagModalContent" style="margin-top:12px;"></div>
+      <div class="inline-row" style="margin-top:14px; justify-content:flex-end; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="copySingleDiagBtn" class="btn">📋 一键复制完整诊断报告</button>
+        <button type="button" id="requeueFromDiagBtn" class="btn btn-success hidden">🔄 重新放行入紫鸟队列</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 网页内本地文件夹可视化选择框 -->
+  <div id="folderPickerModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="folderPickerTitle">
+    <div class="modal-card folder-picker-card">
+      <div class="section-head">
+        <h3 id="folderPickerTitle" style="margin:0;">📂 选择本地文件夹</h3>
+        <button type="button" id="folderPickerCloseBtn" class="btn btn-sm">✕ 关闭</button>
+      </div>
+
+      <div class="fp-quick-bar">
+        <div id="folderPickerQuickBar" class="fp-quick-chips"></div>
+        <div class="inline-row" style="gap:6px;flex-shrink:0;">
+          <button type="button" id="folderPickerUpBtn" class="btn btn-sm">⬆ 上一级</button>
+          <button type="button" id="folderPickerMkdirBtn" class="btn btn-sm">＋ 新建文件夹</button>
+        </div>
+      </div>
+
+      <div id="folderPickerCrumbs" class="fp-crumbs" aria-label="当前路径导航"></div>
+
+      <div class="fp-address-row">
+        <input type="text" id="folderPickerPathInput" placeholder="可直接粘贴路径并回车跳转到该目录..." autocorrect="off" spellcheck="false" />
+        <button type="button" id="folderPickerGoBtn" class="btn btn-sm">转到</button>
+        <input type="text" id="folderPickerFilterInput" placeholder="输入关键词快速筛选当前文件夹..." style="max-width:240px;" />
+      </div>
+
+      <div id="folderPickerList" class="fp-list" role="listbox" aria-label="子文件夹列表"></div>
+      <div id="folderPickerStatus" class="muted" style="margin-top:6px;"></div>
+
+      <div class="fp-footer">
+        <div class="fp-selected-wrap">
+          <span class="muted">将填入的路径：</span>
+          <code id="folderPickerSelectedPreview" class="fp-selected-code"></code>
+        </div>
+        <div class="inline-row" style="gap:8px;flex-shrink:0;">
+          <button type="button" id="folderPickerCancelBtn" class="btn">取消</button>
+          <button type="button" id="folderPickerConfirmBtn" class="btn btn-primary">✓ 选择此文件夹</button>
+        </div>
+      </div>
+    </div>
+    <div id="folderPickerLightbox" class="fp-lightbox hidden" role="dialog" aria-modal="true" aria-label="图片放大预览">
+      <div class="fp-lightbox-inner">
+        <div class="fp-lightbox-bar">
+          <span id="folderPickerLightboxName" class="fp-lightbox-name"></span>
+          <button type="button" id="folderPickerLightboxClose" class="btn btn-sm">✕ 关闭预览</button>
+        </div>
+        <img id="folderPickerLightboxImg" alt="图片放大预览" />
+      </div>
+    </div>
+  </div>
+
+  <div id="liveToastStack" class="live-toast-stack" aria-live="polite"></div>
+  <div id="comboMenu" class="combo-menu hidden" role="listbox" aria-label="快捷选项"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

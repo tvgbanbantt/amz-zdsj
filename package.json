@@ -1,0 +1,15 @@
+{
+  "name": "amz-auto-lister",
+  "version": "1.3.0",
+  "description": "亚马逊美国站全类目动态必填模板与多店铺防关联裂变 + 紫鸟网页 RPA 自动上架系统（单机离线授权交付版）",
+  "main": "server/index.cjs",
+  "scripts": {
+    "start": "node server/index.cjs",
+    "test": "node --test test/auto-lister.test.cjs test/category-blueprint.test.cjs test/ziniao-blueprint.test.cjs test/server-blueprint-integration.test.cjs test/web-blueprint.test.cjs",
+    "sign-license": "node tools-dev-only/license-signer.cjs",
+    "build-dist": "node tools-dev-only/build-client-dist.cjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

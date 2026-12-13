@@ -1,0 +1,1744 @@
+<!doctype html>
+<html lang="zh-CN" translate="no" data-skin="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>五套界面对比 · 亚马逊美国站 · 内衣多店裂变自动上架总控台</title>
+<style>
+/* 对比条独立于业务界面；下方五套排版共享同一份会话数据 */
+:root {
+  color-scheme:light; --paper:#fff; --bg:#F5F7FC; --ink:#19243B; --text:#354360; --dim:#62718A;
+  --line:#E5EAF3; --edge:#D7DEEB; --input:#fff; --soft:#F6F8FC; --hover:#F1F4FB;
+  --brand:#385BD9; --accent:#385BD9; --on:#fff; --wash:#EDF2FF; --ring:#4469DF28;
+  --good:#22745E; --g-bg:#E8F6EF; --warn:#90601E; --w-bg:#FFF4DF; --empty:#FFFBF2;
+  --red:#B63E4E; --height:40px; --r:8px; --radius:15px; --p:26px; --gap:20px;
+  --shadow:0 3px 12px #1a335106,0 1px 3px #1a335107; --dock:68px; --outer:clamp(22px,3vw,58px);
+  --mono:"Cascadia Mono",Consolas,"Microsoft YaHei",monospace; --font:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--dock) + 16px);scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0} h1,h2,h3,h4,strong,b{font-weight:650}
+h1{font-size:19px;line-height:1.4;letter-spacing:.01em}h2{font-size:21px;line-height:1.4}h3{font-size:16px;line-height:1.45}h4{font-size:15px}
+a{color:var(--accent)}small,.small{font-size:13.5px}p,.muted{color:var(--dim)}code,.code{font:14px/1.5 var(--mono);overflow-wrap:anywhere}
+button,input,select,textarea,option{font:inherit;color:inherit;margin:0}
+button,summary{cursor:pointer}button{background:none;border:0;padding:0;line-height:1.4}
+button:disabled{opacity:.52;cursor:not-allowed}button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:not(:disabled),input,select,textarea{transition:background-color .15s,border-color .15s,box-shadow .15s,color .15s}
+button:active:not(:disabled){filter:brightness(.96)}
+input,select,textarea,option,optgroup{background-color:var(--input);color:var(--ink)}
+input,select,textarea{width:100%;min-width:0;padding:0 12px;border:1px solid var(--edge);height:var(--height);border-radius:var(--r);outline:none}
+select{padding-right:6px;cursor:pointer;text-overflow:ellipsis}textarea{padding:9px 12px;min-height:68px;height:auto;vertical-align:top;resize:vertical}
+input[type=file]{padding:6px;line-height:1.3}
+input[type=checkbox],input[type=radio]{appearance:none;flex:0 0 auto;width:16px;height:16px;padding:0;border:1px solid color-mix(in srgb,var(--dim) 58%,var(--input));border-radius:4px;display:inline-grid;place-items:center;cursor:pointer;background-color:var(--input);vertical-align:middle}
+input[type=radio]{border-radius:50%}input:is([type=checkbox],[type=radio]):checked{background-color:var(--brand);border-color:var(--brand)}
+input[type=checkbox]:checked:after{content:"";width:7px;height:4px;border:solid var(--on);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+input[type=checkbox]:indeterminate{background-color:var(--brand)}input[type=checkbox]:indeterminate:after{content:"";width:9px;height:2px;background:var(--on)}
+input[type=radio]:checked:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--on)}
+input:disabled,textarea:disabled,select:disabled{background-color:var(--soft);color:var(--dim)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--dim) 79%,var(--input));opacity:1}
+:is(input,select,textarea):hover:not(:disabled){border-color:color-mix(in srgb,var(--dim) 54%,var(--edge))}
+:is(input,select,textarea):focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--ring)}
+:is(input,textarea,select).empty{background-color:var(--empty);border-color:color-mix(in srgb,var(--warn) 34%,var(--line))}
+:is(input,textarea,select)[aria-invalid=true]{border-color:var(--red)!important}
+.bad{color:var(--red)!important}.gold{color:var(--warn)}.green{color:var(--good)}.accent{color:var(--accent)}
+[hidden]{display:none!important}::selection{background:var(--brand);color:var(--on)}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.ico{display:inline-block;flex:none;width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.row,.spread,.btn,.tool,.badge,.check,.tapped,.tip,.flag,.heading,.tabs,.step,.label,.line{display:flex;align-items:center;gap:9px;min-width:0}
+.spread,.heading{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}.end{margin-left:auto}.gap{gap:var(--gap)}.gap5{gap:5px}
+.stack{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr);align-content:start}
+.btn,.tool{justify-content:center;white-space:nowrap;flex:none;gap:7px;font-weight:550;color:var(--text);height:var(--height);padding:0 15px;border-radius:var(--r);border:1px solid var(--edge);background-color:var(--paper)}
+.btn:hover:not(:disabled),.tool:hover:not(:disabled),.tapped:hover{color:var(--accent);background-color:var(--hover)}
+.tool{width:34px;height:34px;padding:0;background-color:transparent;border-color:transparent;color:var(--dim)}
+.btn.sm,.sm{height:33px;padding:0 11px;font-size:13.5px}.sm .ico,.tapped .ico,.badge .ico,.muted .ico,.tool .ico{width:16px;height:16px}
+.btn.pri{color:var(--on);background:var(--brand);border-color:var(--brand);font-weight:600}
+.btn.pri:hover:not(:disabled){color:var(--on);background:color-mix(in srgb,var(--brand) 91%,var(--ink))}
+.btn.soft{background:var(--wash);color:var(--accent);border-color:transparent}.btn.ghost{border-color:transparent;background:none}
+.tapped{display:inline-flex;gap:6px;color:var(--accent);font-size:13.5px;font-weight:600;padding:4px 3px;border-radius:5px}
+.check{cursor:pointer;gap:7px;color:var(--text);white-space:nowrap}
+.badge,.flag{display:inline-flex;width:fit-content;white-space:nowrap;gap:5px;font-size:13.5px;font-weight:550;border-radius:30px;line-height:1.45;padding:3px 9px;background:var(--soft);color:var(--dim)}
+.flag{background:var(--wash);color:var(--accent)}.ok{background-color:var(--g-bg);color:var(--good)}.pending{background-color:var(--w-bg);color:var(--warn)}
+.pip{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+.sep{display:inline-block;width:1px;height:18px;background:var(--line);flex:none;margin:0 6px}
+.tip{padding:10px 14px;border-radius:var(--r);font-size:13.5px;line-height:1.6;overflow-wrap:anywhere}
+.neutral{color:var(--dim);background:var(--soft)}
+/* 方案选择器 */
+#switcher,#profile{color:#E5EAF6;background:#171D2F;font:14px/1.45 var(--font);--line:#ffffff21;--accent:#ced8ff}
+#switcher{position:sticky;top:0;z-index:35;box-shadow:0 1px 0 #ffffff14}
+.compare{max-width:1820px;margin:auto;display:flex;align-items:center;gap:clamp(12px,1.7vw,30px);padding:10px clamp(14px,2.1vw,40px)}
+.clabel{display:flex;align-items:center;gap:10px;color:white;font-size:16px;font-weight:650;white-space:nowrap}
+.clabel .ico{color:#B0BEFF;width:24px;height:24px}
+#looks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;flex:1}
+.look{display:flex;align-items:center;justify-content:center;gap:clamp(5px,.8vw,14px);border-radius:9px;background:#252D42;border:1px solid #353e53;height:48px;color:#DFE4F0;font-weight:600;white-space:nowrap}
+.look:not(.chosen):hover,#switcher .tool:hover,#profile button:hover{background:#344059;color:white}
+.look.chosen{background:#F4F6FF;color:#1C2740;border-color:#fff;box-shadow:0 2px 7px #090e2055}
+.num{font-family:var(--mono);font-size:13.5px;font-weight:500;color:#A4B1CE;margin-right:6px}
+.chosen .num{color:#5D6B89}.thumb{width:43px;height:30px;display:block;flex:none;filter:drop-shadow(0 1px 2px #0f172826)}
+.quick{background:#0F1423;padding:4px;border-radius:9px;display:flex;align-items:center;gap:2px}
+.quick button{border-radius:6px;padding:8px 12px;font-weight:550;white-space:nowrap;color:#B4BFD8}
+.quick button[aria-pressed=true]{color:white;background:#394665;box-shadow:0 1px 3px #0003}.quick button:hover{color:white}
+.quick b{font:600 14px var(--mono);margin-right:6px;color:#b9caff}
+#switcher .tool{color:#c1cbe1;margin-left:-10px}#switcher .tool.fold{transform:rotate(180deg)}
+#profile{background:#20283C;color:#CBD3E7;font-size:13.5px}
+#profile .compare{padding-block:8px;min-height:44px;gap:18px}
+#profile b{color:#F4F6FD;font-weight:550}#profile .ico{width:16px;height:16px;color:#a1b1d3}
+.palette{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.palette span{display:flex;align-items:center;gap:7px;font:13.5px var(--mono);color:#DFE5F3}
+.palette i{display:inline-block;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff42}
+#profile .tapped{color:#CFD7EC;font-weight:400;white-space:nowrap}
+#shell{min-height:calc(100vh - var(--dock))}
+.frame{max-width:1760px;margin-inline:auto;padding-inline:var(--outer)}
+.appbar{background:var(--paper);box-shadow:0 1px 0 var(--line)}
+.brandrow{min-height:68px;gap:20px}
+.logo{display:flex;align-items:center;gap:12px}
+.mark{display:inline-flex;flex:none;align-items:center;justify-content:center;width:36px;height:36px;background:var(--brand);color:var(--on);border-radius:10px}
+.mark svg{width:26px;height:26px}.site{display:none}.brandrow .status{gap:17px;font-size:14px;color:var(--text)}
+.local{display:flex;align-items:center;gap:7px;color:var(--good)}
+.tabs{justify-content:space-between;gap:14px;overflow-x:auto;scrollbar-width:thin}
+.navitem{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 8px;height:48px;font-weight:550;color:var(--dim);font-size:15px}
+.navitem[aria-current=page],.navitem:hover{color:var(--accent)}
+.navitem[aria-current=page]:after{content:"";position:absolute;height:3px;bottom:0;border-radius:4px 4px 0 0;background:var(--accent);inset-inline:0}
+.navnum{display:none}.navgroup{display:none}
+#main{min-width:0;padding-block:24px 52px}
+.sheet{min-width:0;background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
+.pad{padding:var(--p)}.heading{gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.titleicon{color:var(--accent);display:inline-flex;align-items:center;justify-content:center}
+.titleicon .ico{width:20px;height:20px}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;align-items:start}
+.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.full{grid-column:1/-1}.field{min-width:0;display:flex;flex-direction:column;gap:7px}
+.label,.field>label{color:var(--text);font-size:14px;font-weight:550;line-height:1.5}
+.label{justify-content:space-between;gap:5px;flex-wrap:wrap}.label small{font-weight:400;color:var(--dim)}
+.req{font-size:14px;color:var(--warn);font-weight:650;margin-left:4px}
+.field .row>input,.field .row>select{flex:1;min-width:0}
+.note{font-weight:400;font-size:13.5px;color:var(--dim)}
+.block{padding-block:22px;border-top:1px solid var(--line);min-width:0}
+.block:last-child{padding-bottom:0}.sectionhead{margin-bottom:16px;flex-wrap:wrap}
+.sectionhead h3{display:flex;gap:9px;align-items:center}.secno{display:none}
+.hint{display:inline-flex;align-items:center;position:relative;color:var(--dim);cursor:help}
+.hint svg{width:16px;height:16px}
+.hint:focus:after,.hint:hover:after{content:attr(aria-label);position:absolute;font:13.5px/1.6 var(--font);width:230px;max-width:45vw;top:calc(100% + 6px);right:-24px;padding:10px;border-radius:var(--r);z-index:10;background:var(--ink);color:var(--paper);box-shadow:var(--shadow);white-space:normal}
+.gridbox{min-width:0;overflow:auto;scrollbar-width:thin}
+table{width:100%;border-spacing:0;font-size:14px;color:var(--text);text-align:left}
+th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-weight:600;background:var(--soft);white-space:nowrap;color:var(--dim);font-size:13.5px}
+tbody tr:hover{background:var(--soft)}tr:last-child td{border-bottom:0}
+tr.active,tbody tr.active:hover{background:var(--wash)}td .ico{flex:none}td .code{white-space:nowrap}
+details[open]>summary .arrow,.opened .arrow{transform:rotate(180deg)}
+/* ① 店铺树、档案与码池 */
+.stores{display:grid;grid-template-columns:clamp(312px,24.5vw,370px) minmax(0,1fr);gap:var(--gap);align-items:start}
+.stores .directory{padding:20px 14px 14px}
+.directory>.heading{margin:0 6px 16px;gap:8px}
+.total{display:inline-flex;justify-content:center;align-items:center;min-width:25px;padding:1px 7px;color:var(--dim);font:600 14px/1.55 var(--font);background:var(--soft);border-radius:8px}
+.shoptiles{display:grid;gap:8px;min-width:0;max-height:60vh;overflow:auto;scrollbar-width:thin}
+.shop{position:relative;min-width:0;border-radius:11px;padding:16px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.shop:hover{background:var(--hover)}.shop.selected{background:var(--wash);border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.shopname{width:100%;text-align:left;font-size:16px;font-weight:650;overflow-wrap:anywhere;gap:10px}
+.shopname .ico{color:var(--accent)}.shop:not(.selected) .shopname .ico{color:var(--dim)}
+.mono{display:inline-grid;place-items:center;width:35px;height:35px;border-radius:10px;font-size:15px;font-weight:650;background:#d8e3ff;color:#3356B5;flex:none}
+.shop:nth-child(even) .mono{background:#FCE5D9;color:#935538}
+.shopstatus{margin:13px 0 9px;gap:7px}.shopstatus .badge{padding:3px 8px;border-radius:6px;white-space:normal;overflow-wrap:anywhere}
+.shopstatus .modebadge{background:color-mix(in srgb,var(--paper) 64%,var(--line));color:var(--text)}
+.shopmeta{font-size:13.5px;color:var(--dim)}.shopmeta code{font-size:13.5px}.shopmeta span{white-space:nowrap}
+.shoptools{margin-top:11px;border-top:1px solid color-mix(in srgb,var(--edge) 70%,transparent);padding-top:8px;margin-bottom:-6px}
+.shoptools .tapped{color:var(--text)}.shoptools .tapped:hover,.selected .shoptools .tapped{color:var(--accent)}
+.shoptools .tool{width:28px;height:28px}.shopalert{padding:12px 6px 0;font-size:13.5px;color:var(--warn)}
+.editor{padding:0 var(--p) var(--p)}.editor>.heading{margin:0;padding-block:20px;gap:10px}
+.editname{font-size:15px;overflow-wrap:anywhere;color:var(--dim)}.editname.dirty{color:var(--warn)}
+.bindline{font-size:13.5px;color:var(--dim);padding-top:18px;overflow-wrap:anywhere}.bindline code{font-size:13.5px}
+.bindline button{flex:none}.bindline .tapped{padding:0 3px}
+.skuout{font-size:13.5px;color:var(--accent);font-family:var(--mono);overflow-wrap:anywhere}
+.pool{overflow:hidden}.pool>summary{padding:20px;gap:12px}
+.barcode{display:flex;justify-content:center;align-items:center;background:var(--wash);border-radius:11px;width:43px;height:43px;color:var(--accent);flex:none}
+.barcode svg{width:25px;height:25px}.pool summary .grow{display:grid;gap:4px}
+.pool .arrow,.producthead .arrow{color:var(--dim);flex:none}.poolbody{padding:0 20px 20px;display:grid;gap:12px}
+.poolbody .btn{width:100%}.poolbody textarea{min-height:96px}.poolbody .note{overflow-wrap:anywhere}
+/* ② 填款工作区 */
+.bar{display:grid;gap:14px;padding:17px 20px}
+.modes{display:flex;align-items:center;gap:2px;padding:4px;background:var(--soft);border-radius:calc(var(--r) + 4px)}
+.modes button{color:var(--dim);font-weight:550;padding:8px 14px;border-radius:var(--r);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.modes button[aria-pressed=true]{color:var(--accent);background:var(--paper);box-shadow:0 1px 4px #14264718}
+.modes button:hover{color:var(--accent)}
+.globaldir{display:flex;align-items:center;flex:1;gap:8px;min-width:min(100%,600px)}.globaldir select{width:215px}.globaldir>input{flex:1}
+.tools{border-top:1px solid var(--line);padding-top:13px;flex-wrap:wrap;gap:10px 18px}
+.tools .btn,.globaldir .btn{font-size:13.5px;padding-inline:12px}.tools .check,.tools .tapped{font-size:13.5px}
+.product{min-width:0}.producthead{padding:16px 22px;gap:10px;flex-wrap:wrap}
+.producthead .grow{font-size:16px;text-align:left;overflow-wrap:anywhere;flex-wrap:wrap}.producthead .muted{font-size:14px}
+.producthead .code{font-weight:650;font-size:17px}
+.producthead .flag{border-radius:6px}.off .producthead{background:var(--soft);border-radius:var(--radius)}
+.productbody{display:grid;grid-template-columns:198px minmax(0,1fr);border-top:1px solid var(--line)}
+.steprail{background:var(--soft);border-right:1px solid var(--line);border-radius:0 0 0 var(--radius);min-width:0}
+.steps{position:sticky;top:calc(var(--dock) + 12px);padding:22px 13px;display:grid;gap:7px}
+.steptitle{font-size:13.5px;color:var(--dim);margin:0 9px 5px;font-weight:550}
+.step{padding:12px 9px;border-radius:var(--r);gap:8px;white-space:nowrap;color:var(--text)}
+.step:hover{background:var(--hover)}.step[aria-current=step]{color:var(--accent);font-weight:650;background:var(--wash)}
+.stepnum{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-size:13.5px;line-height:1.3;background:var(--paper);border:1px solid var(--edge)}
+.step[aria-current=step] .stepnum{color:var(--on);background:var(--brand);border-color:var(--brand)}
+.stepok,.step .pending{margin-left:auto;font:600 13.5px var(--font)}.step .pending{border-radius:9px;padding:3px 6px}
+.stepok{color:var(--good)}.stepok svg{width:16px;height:16px}
+.contents{min-width:0;padding:0 var(--p)}
+.contents .block:first-of-type{border-top:0}.contents .block{outline:none}
+.contents h3{font-size:17px}.contents .inputs{gap:14px 20px}.contents .field{gap:6px}
+.issues:not(:empty){margin-top:18px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;color:var(--warn);font-size:13.5px}
+.issues .badge{white-space:normal;text-align:left}
+.category{display:grid;gap:8px;position:relative;min-width:0}
+.catpick{display:flex;min-width:0;gap:12px}.catpick select{flex:1}.search{position:relative;width:31%;min-width:225px}
+.search>.ico{position:absolute;left:11px;top:calc(var(--height) / 2 - 8px);color:var(--dim);width:16px;height:16px}
+.search>input{padding-left:34px}
+.results{position:absolute;top:calc(100% + 5px);right:0;z-index:12;width:max(100%,320px);max-width:80vw;box-shadow:0 6px 26px #111A3120;background:var(--paper);border-radius:var(--r);border:1px solid var(--line);padding:5px;max-height:258px;overflow:auto}
+.results button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:var(--r);color:var(--text)}
+.results button:hover,.results button:focus{background:var(--wash);color:var(--accent)}
+.paths{display:grid;gap:4px;overflow-wrap:anywhere}
+.path{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--dim)}
+.path b{flex:none;font-weight:500;color:var(--text)}.path i{font-style:normal;margin:0 7px;color:var(--dim)}
+.path strong{color:var(--accent);font-weight:550}
+.library{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.colors{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.color{display:inline-flex;align-items:center;gap:7px;border-radius:var(--r);font-size:13.5px;min-height:33px;padding:5px 10px;border:1px solid var(--edge);color:var(--text)}
+.color[aria-pressed=true]{background:var(--soft)}.color:hover{border-color:var(--accent);color:var(--accent)}
+.dot{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #0002;box-shadow:0 0 0 1px #fff4 inset;flex:none}
+.color .ico{color:var(--good);width:15px;height:15px}.color span{color:var(--dim)}
+.copyfields{display:grid;gap:16px}.count{font:13.5px/1.35 var(--mono);color:var(--dim);white-space:nowrap}
+.bullets{display:grid;gap:10px}.bullet{display:grid;grid-template-columns:60px 1fr 78px;align-items:center;gap:8px}
+.bullet .count{text-align:right}.bullet label{color:var(--dim);font-size:13.5px}
+.variation{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.varacts{display:grid;align-items:end;grid-template-columns:1.5fr 1fr .75fr auto auto;gap:12px}
+.s5{container-type:inline-size}.vtable{min-width:680px;table-layout:fixed}.vtable td{padding:6px 5px}.vtable td:first-child,.vtable th:first-child{padding-left:11px}
+.vtable input{height:34px;padding:0 8px}.vtable input[type=checkbox]{height:16px;width:16px;padding:0}
+.vtable th{padding:10px 6px;position:sticky;top:0;z-index:1}.vtable .count{font-size:13.5px}
+.vtable .narrow{width:11%;min-width:96px}.vtable .vcolor{width:14%}.vtable .barcodecell{width:18%}
+.vtable .cen{text-align:center;width:72px}.vtable .delete{width:42px;text-align:center}
+.vgrid{max-height:66vh;border-block:1px solid var(--line)}.vgrid .tool{width:28px}
+.productfoot{padding:12px 0 20px;color:var(--dim)}
+.vtable [data-col]{text-overflow:ellipsis}
+.vtable input[type=number]{appearance:textfield}
+.vtable input[type=number]:not(:focus)::-webkit-inner-spin-button{appearance:none}
+.vtable .count{flex:none}
+.vtable .tiptitle{position:relative;min-width:0}
+.vtable .tiptitle:focus-within:after{content:attr(data-long);position:absolute;bottom:calc(100% + 5px);left:0;z-index:3;font:14px/1.55 var(--font);overflow-wrap:anywhere;width:min(380px,145%);padding:8px 10px;color:var(--paper);background:var(--ink);border-radius:var(--r);pointer-events:none}
+.vtable tr:first-child .tiptitle:focus-within:after,.vtable tr:nth-child(2) .tiptitle:focus-within:after{bottom:auto;top:calc(100% + 5px)}
+.vtable .tiptitle[data-long=""]:after{display:none}
+@container (max-width:920px){
+ .vtable .narrow{width:82px;min-width:0}.vtable .vcolor{width:108px}
+ .vtable .barcodecell{width:137px}.vtable .delete{width:37px}
+ .vtable tr>td,.vtable tr>th{padding-inline:4px}
+ .vtable .tiptitle{gap:5px}
+}
+@container (min-width:714px) and (max-width:1000px){
+ :root[data-skin] .product .s5 .varacts{grid-template-columns:minmax(180px,1.8fr) minmax(115px,1fr) 117px auto auto;gap:8px}
+ .varacts .btn{padding-inline:10px}
+ .product .s5 .varacts input{padding-inline:8px}
+}
+.kv{display:grid;gap:12px}.kv>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.kv b{text-align:right;overflow-wrap:anywhere}.kv span{color:var(--dim)}
+#notice{position:fixed;z-index:70;bottom:25px;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--ink);color:var(--paper);font-weight:500;box-shadow:0 4px 20px #11182d30;border-radius:10px;padding:13px 20px;pointer-events:none;overflow-wrap:anywhere}
+dialog{border:1px solid var(--edge);padding:var(--p);color:var(--ink);background:var(--paper);border-radius:var(--radius);box-shadow:0 18px 65px #11182d30;width:min(570px,94vw);max-height:89vh;overflow:auto}
+dialog::backdrop{background:#11182d55}dialog .heading{margin-bottom:20px}
+.dialogbuttons{margin-top:20px;justify-content:flex-end}.pathlist{display:grid;gap:9px}
+.pathlist button{padding:10px 12px;text-align:left;border-radius:var(--r);background:var(--soft);overflow-wrap:anywhere}
+.pathlist button:hover{background:var(--wash);color:var(--accent)}
+.pagehead{padding-bottom:20px}.pagehead p{margin-top:5px;font-size:13.5px}
+.blank{padding:30px 20px;text-align:center;color:var(--dim)}
+.facts{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.checklist{display:grid;gap:12px}.checklist .check{white-space:normal;overflow-wrap:anywhere}
+.checklist .line{border-top:1px solid var(--line);padding-top:12px;align-items:start}
+.subsheet{padding-top:20px;border-top:1px solid var(--line);margin-top:20px}.subsheet .inputs{margin-top:14px}
+.auxrows{display:grid;gap:0}.auxrows>div{padding:16px 0;border-top:1px solid var(--line)}
+.auxrows input{min-width:130px}.auxrows strong{overflow-wrap:anywhere}
+.auxrows .path{margin-top:6px}
+.sidecheck{padding:18px;background:var(--paper);border-radius:var(--radius);border:1px solid var(--line)}
+.sidecheck h3{margin-bottom:16px}
+.sidecheck .kv{gap:11px;font-size:13.5px}.sidecheck .bindline{display:block;line-height:1.6}
+.sidecheck .bindline button{margin-top:10px}.sidecheck hr{margin:15px 0;border:0;border-top:1px solid var(--line)}
+/* 02 冷灰 ERP：清单优先 + 横排字段 */
+[data-skin="2"]{
+ --bg:#E8EEF5;--paper:#FFF;--ink:#172F49;--text:#2C455E;--dim:#526A82;--brand:#21639E;--accent:#175D99;
+ --soft:#EFF4F9;--wash:#E1EFFC;--hover:#F1F8FF;--line:#D3DEE9;--edge:#C0CFDF;--ring:#4186BF2B;
+ --height:32px;--radius:4px;--r:4px;--p:15px;--outer:17px;--gap:12px;--shadow:none
+}
+[data-skin="2"] .frame{max-width:2048px}
+[data-skin="2"] .brandrow{min-height:48px;color:#f7fbff;background:#233D59;max-width:none}
+[data-skin="2"] .brandrow :is(.local,.status,.tapped){color:#dae9fa}
+[data-skin="2"] .brandrow button:hover{background:#365373}
+[data-skin="2"] .mark{border-radius:5px;width:30px;height:30px;background:#47769f}
+[data-skin="2"] h1{font-size:17px}
+[data-skin="2"] .tabs{justify-content:start;gap:0}
+[data-skin="2"] .navitem{flex:1;padding:0 14px;font-size:14px;border-right:1px solid var(--line);height:38px}
+[data-skin="2"] .navitem[aria-current=page]{background:var(--wash)}
+[data-skin="2"] .navitem .ico{display:none}
+[data-skin="2"] .navnum{display:inline;font-family:var(--mono);font-weight:600}
+[data-skin="2"] #main{padding-top:13px}
+[data-skin="2"] .stores{display:flex;flex-direction:column;align-items:stretch}
+[data-skin="2"] .directory,[data-skin="2"] .editor,[data-skin="2"] .contents{padding:0}
+[data-skin="2"] .directory>.heading,[data-skin="2"] .editor>.heading{margin:0;padding:8px 12px}
+[data-skin="2"] h2{font-size:17px}
+[data-skin="2"] h3,[data-skin="2"] .contents h3{font-size:15px}
+[data-skin="2"] :is(th,td){padding:6px 10px;border-right:1px solid var(--line)}
+[data-skin="2"] th{border-top:1px solid var(--line)}[data-skin="2"] td:last-child,[data-skin="2"] th:last-child{border-right:0}
+[data-skin="2"] .ledger td{white-space:nowrap}[data-skin="2"] .ledger tr{cursor:pointer}
+[data-skin="2"] .ledger .tool{width:27px;height:26px}
+[data-skin="2"] .badge,[data-skin="2"] .flag{border-radius:4px;padding:2px 7px}
+[data-skin="2"] .editorform{display:grid;grid-template-columns:minmax(290px,.89fr) minmax(355px,1.1fr) minmax(355px,1.1fr);align-items:stretch}
+[data-skin="2"] .editorform .block{border-right:1px solid var(--line)}
+[data-skin="2"] .editorform .block:last-child{border-right:0}
+[data-skin="2"] .block{padding:0 13px 13px}
+[data-skin="2"] .sectionhead{margin:0 -13px 12px;padding:8px 13px;background:var(--soft);border-bottom:1px solid var(--line)}
+[data-skin="2"] .editor .sectionhead .note{display:none}
+[data-skin="2"] .titleicon{display:none}[data-skin="2"] .secno{display:inline;color:var(--accent);font:600 14px var(--mono)}
+[data-skin="2"] .editor .inputs{grid-template-columns:minmax(0,1fr);gap:8px}
+[data-skin="2"] .editor .field{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:6px}
+[data-skin="2"] .editor .label{font-size:13.5px;gap:0;justify-content:flex-start;line-height:1.3}
+[data-skin="2"] .editor .label .hint{display:none}
+[data-skin="2"] .bindline{display:block;padding-top:15px}
+[data-skin="2"] .skuout{grid-column:1/-1}
+[data-skin="2"] input:not([type=checkbox],[type=radio]),[data-skin="2"] select{padding-inline:8px}
+[data-skin="2"] select{padding-right:0}
+[data-skin="2"] .search input[type=search]{padding-left:32px}
+[data-skin="2"] .pool summary{padding:9px 15px}
+[data-skin="2"] .barcode{width:30px;height:30px;border-radius:4px}
+[data-skin="2"] .pool summary .grow{display:flex;align-items:center;gap:18px}
+[data-skin="2"] .poolbody{grid-template-columns:1fr 2fr 168px;padding:8px 16px 16px;align-items:center}
+[data-skin="2"] .poolbody textarea{min-height:60px}
+[data-skin="2"] .bar{padding:10px 12px;gap:8px}
+[data-skin="2"] .modes button{padding:5px 11px}
+[data-skin="2"] .tools{padding-top:8px}
+[data-skin="2"] .btn{padding:0 10px;height:32px}
+[data-skin="2"] .producthead{padding:7px 13px}
+[data-skin="2"] .productbody{grid-template-columns:161px minmax(0,1fr)}
+[data-skin="2"] .steps{padding:10px 6px;gap:1px}
+[data-skin="2"] .step{padding:10px 6px;gap:5px}
+[data-skin="2"] .stepnum{border:0;border-radius:3px}
+[data-skin="2"] .contents .inputs{gap:10px 12px}
+[data-skin="2"] .field{gap:4px}
+[data-skin="2"] .copyfields,[data-skin="2"] .bullets{gap:8px}
+[data-skin="2"] .copyfields .field{display:grid;grid-template-columns:106px minmax(0,1fr);align-items:center}
+[data-skin="2"] .copyfields .label{display:grid;gap:0}
+[data-skin="2"] .copyfields textarea{min-height:52px;padding:4px 8px}
+[data-skin="2"] .productfoot,[data-skin="2"] .issues:not(:empty){padding:10px 14px;margin:0}
+[data-skin="2"] .vtable td{padding:2px 5px}
+[data-skin="2"] .vtable input:not([type=checkbox]){border-color:transparent;height:30px;background-color:var(--input)}
+[data-skin="2"] .vtable tbody tr:nth-child(even){background:var(--soft)}
+[data-skin="2"] .vtable input.empty{background-color:var(--empty)}
+@media(min-width:1260px){
+ [data-skin="2"] .contents{display:grid;grid-template-columns:1.06fr 1fr;align-content:start}
+ [data-skin="2"] .contents>:not(.s1,.s2){grid-column:1/-1}
+ [data-skin="2"] .contents .s1{border-right:1px solid var(--line)}
+ [data-skin="2"] .contents .s2{border-top:0}
+ [data-skin="2"] .contents .s3 .inputs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ [data-skin="2"] .catpick{gap:6px}
+ [data-skin="2"] .search{min-width:180px}
+ [data-skin="2"] .s1 .cols3{grid-template-columns:1fr 1.35fr 1.1fr}
+}
+/* 03 杏笺：横向店册、纸页与页边分题 */
+[data-skin="3"]{
+ --bg:#F4E9D7;--paper:#FFFAEF;--input:#F9F1E1;--ink:#50392A;--text:#604936;--dim:#816951;
+ --soft:#F8EFDE;--hover:#F7ECD9;--brand:#965531;--accent:#8A492A;--wash:#F5E0C8;--ring:#A86C3724;
+ --line:#EDE0C8;--edge:#E7D7B9;--good:#576939;--g-bg:#EAEED6;--warn:#886020;--w-bg:#F9E8BD;
+ --empty:#FEF3D2;--shadow:0 4px 14px #7c50210a;--height:44px;--r:12px;--radius:20px;--p:30px;--gap:24px
+}
+[data-skin="3"] body{font-size:15px;background-image:radial-gradient(#B4926214 .8px,transparent .9px);background-size:5px 5px}
+[data-skin="3"] .frame{max-width:1480px}
+[data-skin="3"] :is(h1,h2,h3,.secno){font-family:Georgia,"STZhongsong","SimSun",serif;font-weight:700}
+[data-skin="3"] h1{font-size:21px}[data-skin="3"] h2{font-size:23px}
+[data-skin="3"] h3,[data-skin="3"] .contents h3{font-size:19px}
+[data-skin="3"] .appbar{background:var(--paper)}
+[data-skin="3"] .mark{border-radius:50%;background:var(--wash);color:var(--accent)}
+[data-skin="3"] .tabs{padding-block:4px 14px}
+[data-skin="3"] .navitem{height:38px;border-radius:20px;padding-inline:15px}
+[data-skin="3"] .navitem[aria-current=page]{background:var(--wash)}
+[data-skin="3"] .navitem[aria-current=page]:after{display:none}
+[data-skin="3"] .navitem .ico{display:none}
+[data-skin="3"] .btn{border-radius:50px;padding-inline:18px}
+[data-skin="3"] .stores{display:flex;flex-direction:column;align-items:stretch}
+[data-skin="3"] .directory{padding:0;border:0;background:transparent;box-shadow:none}
+[data-skin="3"] .directory>.heading{margin:0 2px 12px}
+[data-skin="3"] .shoptiles{display:flex;gap:20px;overflow:auto;padding-bottom:1px}
+[data-skin="3"] .shop{flex:1 0 355px;padding:20px 24px;border-radius:18px;border:none}
+[data-skin="3"] .shop.selected{background:var(--paper);box-shadow:inset 0 0 0 1.5px #B68456}
+[data-skin="3"] .shopstatus{margin:10px 0}
+[data-skin="3"] .shop .mono{background:#F5E1CA;color:#935530;border-radius:50%}
+[data-skin="3"] .shop:nth-child(even) .mono{background:#E8E6D5;color:#746442}
+[data-skin="3"] .shoptools{position:absolute;right:22px;bottom:22px;border:none;padding:0}
+[data-skin="3"] .shopmeta{max-width:calc(100% - 186px);flex-wrap:wrap;justify-content:flex-start;gap:10px}
+[data-skin="3"] .editor>.heading{padding-block:26px}
+[data-skin="3"] .editorform>.block{display:grid;grid-template-columns:215px minmax(0,1fr);column-gap:30px}
+[data-skin="3"] .editorform .sectionhead{display:block}
+[data-skin="3"] .editorform .sectionhead .note{display:block;margin-top:10px}
+[data-skin="3"] .secno{display:inline;font-size:20px;color:#AC7550;font-weight:400;font-style:italic}
+[data-skin="3"] .titleicon{display:none}
+[data-skin="3"] .inputs,[data-skin="3"] .contents .inputs{gap:20px 26px}
+[data-skin="3"] .editorform .cols4{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-skin="3"] .block{padding-block:30px;border-top-style:dashed;border-top-color:var(--edge)}
+[data-skin="3"] .editorform .block:last-child{padding-bottom:0}
+[data-skin="3"] :is(input:not([type=checkbox],[type=radio]),textarea,select){border-color:transparent;border-bottom-color:var(--edge)}
+[data-skin="3"] .label{font-size:15px}
+[data-skin="3"] .pool summary .grow{display:flex;align-items:center;gap:18px}
+[data-skin="3"] .steps{gap:16px}[data-skin="3"] .steprail{background:var(--paper);border-right-style:dashed}
+[data-skin="3"] .s3 .cols4{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-skin="3"] .copyfields{gap:24px}
+[data-skin="3"] .bullet{grid-template-columns:60px minmax(0,1fr) 88px}
+[data-skin="3"] .bullet textarea{min-height:64px}
+[data-skin="3"] .color{border-radius:28px;padding:8px 14px}
+/* 04 午夜交易台：左清单、中编辑、右即时检查 */
+[data-skin="4"]{
+ color-scheme:dark;--bg:#151D2B;--paper:#1F2B3E;--input:#182335;--ink:#E4EAF6;--text:#CED8E8;--dim:#A0B0C8;
+ --soft:#253348;--line:#324158;--edge:#40526B;--hover:#2D3D55;--brand:#ADBEED;--on:#1B2944;--accent:#B5C6FE;
+ --wash:#314463;--ring:#ACBEED2E;--good:#A5D7BD;--g-bg:#243F40;--warn:#E9C38C;--w-bg:#44392E;
+ --empty:#322F30;--red:#F5A4A4;--height:37px;--r:6px;--radius:9px;--p:19px;--outer:22px;--gap:14px;--shadow:none
+}
+[data-skin="4"] .appbar{background:#1B2638}
+[data-skin="4"] .brandrow{min-height:58px}
+[data-skin="4"] .mark{background:#334361;color:#cfdaff}
+[data-skin="4"] .navitem{height:43px;font-size:14px}
+[data-skin="4"] .navitem[aria-current=page]{background:var(--wash);border-radius:5px 5px 0 0}
+[data-skin="4"] .navitem[aria-current=page]:after{background:var(--warn);height:2px}
+[data-skin="4"] .navnum{display:inline;font:14px var(--mono);color:var(--warn)}
+[data-skin="4"] .navitem .ico{display:none}
+[data-skin="4"] #main{padding-top:16px}
+[data-skin="4"] .stores{grid-template-columns:clamp(274px,21vw,345px) minmax(0,1fr) clamp(235px,18vw,325px)}
+[data-skin="4"] .directory{padding:15px 11px}
+[data-skin="4"] .shop{padding:13px;border-radius:6px}
+[data-skin="4"] .shop.selected{box-shadow:inset 3px 0 var(--warn)}
+[data-skin="4"] .shop .mono{background:#415884;color:#d5e0fc;border-radius:6px}
+[data-skin="4"] .shop:nth-child(even) .mono{background:#574339;color:#edc5a7}
+[data-skin="4"] .shopstatus .badge{border-radius:20px}
+[data-skin="4"] .editor>.heading{padding-block:15px}
+[data-skin="4"] .editor h2{font-size:19px}
+[data-skin="4"] .editor .cols4{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-skin="4"] .block{padding-block:18px}
+[data-skin="4"] .sectionhead{margin-bottom:13px}
+[data-skin="4"] .inputs{gap:13px 15px}
+[data-skin="4"] .field{gap:5px}
+[data-skin="4"] .pool summary{padding:15px 12px}
+[data-skin="4"] .pool .barcode{width:34px;height:34px}
+[data-skin="4"] .pool .barcode svg{width:22px;height:22px}
+[data-skin="4"] .pool h3{font-size:15px}
+[data-skin="4"] .sidecheck .kv b,[data-skin="4"] input[type=number],[data-skin="4"] .vtable input{font:14px var(--mono)}
+[data-skin="4"] .steprail{background:var(--paper)}
+[data-skin="4"] .steps{padding:17px 10px}
+[data-skin="4"] .step{padding:10px 7px}
+[data-skin="4"] .stepnum{border-radius:5px;font-family:var(--mono)}
+[data-skin="4"] .step[aria-current=step] .stepnum{background:var(--warn);border-color:var(--warn)}
+[data-skin="4"] .productbody{grid-template-columns:177px minmax(0,1fr) 226px}
+[data-skin="4"] .monitor{border-left:1px solid var(--line);background:#1C283B}
+.monitor .sidecheck{padding:18px 14px;background:none;border:none;position:sticky;top:calc(var(--dock) + 14px)}
+.meter{height:5px;border-radius:6px;overflow:hidden;background:var(--line);margin:8px 0 20px}
+.meter span{display:block;background:var(--good);height:100%}
+[data-skin="4"] .vtable tbody:focus-within tr:focus-within{background:var(--wash)}
+[data-skin="4"] .contents .s3 .inputs{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-skin="4"] .modes button[aria-pressed=true]{background:var(--wash)}
+[data-skin="4"] :is(input,select,textarea):focus{border-color:var(--warn)!important;box-shadow:0 0 0 3px #e9c38c1f}
+/* 05 全局侧栏：持久导航 + 宽画布 + 右侧切店 */
+[data-skin="5"]{
+ --bg:#F6F5FC;--paper:#FFFFFF;--input:#FAFAFE;--ink:#302B48;--text:#494462;--dim:#716C88;
+ --line:#E8E6F1;--edge:#DDD9EB;--brand:#7053B6;--wash:#EFEAFC;--hover:#F5F2FF;--accent:#6443A9;
+ --soft:#F5F3FB;--ring:#7658CB21;--shadow:0 4px 16px #382C7110;--r:9px;--radius:16px;
+ --height:41px;--outer:clamp(20px,2vw,40px);--gap:22px;--p:24px
+}
+[data-skin="5"] #shell{display:grid;grid-template-columns:clamp(228px,18.5vw,278px) minmax(0,1fr);align-items:start}
+.sidebar{position:sticky;top:var(--dock);height:calc(100vh - var(--dock));background:#282441;color:#fff;padding:27px 14px 20px;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin}
+.sidebar .logo{padding:0 9px 25px;align-items:flex-start}
+.sidebar h1{font-size:17px;line-height:1.45}.sidebar .mark{background:#B9A6FD;color:#312454;border-radius:11px}
+.sidebar .note{font-size:13.5px;color:#C9C4E2}.sidebar nav{display:grid;gap:6px}
+.sidebar .navgroup{display:block;font-size:13.5px;color:#AEA6CA;margin:16px 12px 6px}
+.sidebar .navitem{height:auto;min-height:47px;justify-content:start;text-align:left;white-space:normal;font-size:14px;line-height:1.5;color:#DFDDF1;padding:11px 12px;border-radius:9px;gap:11px}
+.sidebar .navitem:hover{background:#363150}.sidebar .navitem[aria-current=page]{background:#E2DAFF;color:#44346E;font-weight:650}
+.sidebar .navitem:after{display:none}.sidebar .navitem .ico{width:19px;height:19px}
+.sidebar .status{display:grid;margin-top:auto;gap:12px;padding:32px 12px 0;color:#D5D0EA}
+.sidebar .local{color:#C9E7D6}.sidebar .status .tapped{color:#E0DCF3}.sidebar .status .tapped:hover{background:#393453}
+[data-skin="5"] .pagehead h2{font-size:24px}
+[data-skin="5"] #main{width:100%;padding-top:28px}
+[data-skin="5"] .sheet{border:none}
+[data-skin="5"] .stores{grid-template-columns:minmax(0,1fr) clamp(268px,20vw,320px)}
+[data-skin="5"] .editor{grid-column:1;grid-row:1}
+[data-skin="5"] .editor .heading h2{font-size:19px}
+[data-skin="5"] .editor .titleicon{padding:6px;background:var(--wash);border-radius:9px}
+[data-skin="5"] .editor .titleicon .ico{width:17px;height:17px}
+[data-skin="5"] .directory{padding:19px 12px 12px}
+[data-skin="5"] .shop{padding:14px;border-color:transparent;background:var(--soft)}
+[data-skin="5"] .shop.selected{background:var(--wash)}
+[data-skin="5"] .mono{background:#DED2FC;color:#634699}
+[data-skin="5"] .steps{padding:15px 10px}
+[data-skin="5"] .steprail{background:var(--paper);border-right-style:dashed}
+[data-skin="5"] .step[aria-current=step]{background:var(--brand);color:white}
+[data-skin="5"] .step[aria-current=step] .stepok{color:white}
+[data-skin="5"] .step[aria-current=step] .stepnum{background:#fff3}
+[data-skin="5"] .productbody{grid-template-columns:182px minmax(0,1fr)}
+[data-skin="5"] .pool summary{padding:16px}
+[data-skin="5"] .editor .cols4{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-skin="5"] .bar{gap:13px}
+[data-skin="5"] .modes{background:var(--wash)}
+[data-skin="5"] .contents .cols4{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-skin="5"] .label{color:#595476}
+@media(max-width:1430px){
+ .compare{gap:14px}.look{gap:6px}.thumb{width:38px;height:28px}.quick button{padding-inline:9px}
+ .tools{gap:9px}.tools .row{gap:6px}.tools .btn{padding-inline:10px}
+ [data-skin="5"] .globaldir{flex-basis:100%}
+ [data-skin="3"] .navitem{padding-inline:9px}
+ [data-skin="4"] .productbody{grid-template-columns:172px minmax(0,1fr) 201px}
+ [data-skin="4"] .varacts,[data-skin="5"] .varacts{grid-template-columns:1.5fr 1fr 1fr}
+}
+@media(max-width:1290px){
+ .compare{padding-inline:16px;gap:12px}.clabel{font-size:15px;gap:5px}.clabel .ico{width:20px}.num{margin-right:4px}
+ .look{font-size:13.5px}#looks{gap:6px}.quick button{padding-inline:8px;font-size:13.5px}
+ #profile .compare{gap:12px}.palette{gap:10px}
+ .tabs{gap:8px}.navitem{padding:0 4px;gap:6px;font-size:14px}
+ [data-skin="2"] .navitem{padding:0 9px}
+ .inputs{gap:14px}.editor .cols4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .productbody{grid-template-columns:180px minmax(0,1fr)}
+ .steps{padding:18px 8px}.step{padding:10px 7px}
+ [data-skin="4"] .stores{grid-template-columns:281px minmax(0,1fr)}
+ [data-skin="4"] .rightwatch{grid-column:1/-1;grid-template-columns:1fr 1fr}
+ [data-skin="5"] .stores{grid-template-columns:minmax(0,1fr) 262px}
+ [data-skin="5"] .editor .inputs{gap:14px}
+ [data-skin="5"] .sectionhead .note{display:none}
+ [data-skin="5"] .editor .editname{font-size:14px}
+ [data-skin="5"] .productbody{grid-template-columns:168px minmax(0,1fr)}
+ [data-skin="5"] .step{gap:5px}
+ [data-skin="3"] .editorform>.block{grid-template-columns:194px minmax(0,1fr)}
+}
+@media(max-width:1160px){
+ .clabel span{display:none}.thumb{width:32px}
+ #profile .compare{flex-wrap:wrap}#profile .sep{display:none}
+ .navitem>.ico{display:none}.sidebar .navitem>.ico{display:inline}
+ [data-skin="2"] .navnum{display:none}
+ [data-skin="2"] .editorform{grid-template-columns:1fr 1fr}
+ [data-skin="2"] .editorform .block:last-child{grid-column:1/-1}
+ [data-skin="2"] .editorform .block:last-child .inputs{grid-template-columns:1fr 1fr}
+ [data-skin="5"] .stores{display:flex;flex-direction:column;align-items:stretch}
+ [data-skin="5"] .shoptiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-skin="4"] .productbody{grid-template-columns:175px minmax(0,1fr)}
+ [data-skin="4"] .monitor{grid-column:1/-1;border-top:1px solid var(--line)}
+ .contents .cols4,.inputs.cols4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .varacts{grid-template-columns:1.4fr 1fr 1fr}
+ .tools .spread{flex-wrap:wrap}.tools .row{flex-wrap:wrap}.brandrow .status{gap:9px}
+ .brandrow .sep{display:none}
+ [data-skin="3"] .shoptools{position:static}
+ [data-skin="3"] .shopmeta{max-width:100%}
+}
+@media(max-width:1000px){
+ .look .num{display:none}.compare{gap:9px}.quick b{display:none}#switcher .tool{margin-left:0}
+ .brandrow{flex-wrap:wrap;gap:8px;padding-block:12px}.logo h1{font-size:16px}
+ .stores,[data-skin="4"] .stores{grid-template-columns:minmax(0,1fr)}
+ .shoptiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pagehead{flex-wrap:wrap}.heading .row{flex-wrap:wrap}
+ .bar .globaldir{flex-wrap:wrap;min-width:0;flex-basis:100%}.globaldir>input{min-width:180px}
+ [data-skin="3"] .editorform>.block{display:block}
+ [data-skin="5"] #shell{grid-template-columns:190px minmax(0,1fr)}.sidebar{padding-inline:8px}
+ [data-skin="5"] .productbody{display:block}.inputs.cols3{grid-template-columns:1fr 1fr}
+ [data-skin="5"] .steps{position:static;display:flex;flex-wrap:wrap}
+ .steprail{border:0;border-radius:0}
+ [data-skin="5"] .shoptiles{grid-template-columns:1fr}
+ .catpick{flex-wrap:wrap}.catpick .search{width:100%}
+ .navitem{font-size:13.5px}.btn{padding-inline:12px}
+}
+@media(max-width:850px){
+ :root,[data-skin]{--outer:14px;--p:16px;--gap:14px}
+ .clabel,.thumb{display:none}
+ .compare{padding-inline:10px}.look{height:38px}
+ #switcher .compare{flex-wrap:wrap;gap:5px}#looks{flex-basis:100%}
+ #profile .compare{gap:8px 14px}#profile .end{margin-left:0}
+ #switcher .tool{margin-left:auto}.quick{padding:2px}.quick button{padding:6px 10px}.quick b{display:inline}
+ .inputs,.inputs.cols3,.inputs.cols4,[data-skin="2"] .editorform,[data-skin="2"] .editorform .block:last-child .inputs{grid-template-columns:1fr}
+ .productbody,[data-skin="2"] .productbody,[data-skin="4"] .productbody{display:block}
+ .steps,[data-skin="4"] .steps{position:static;display:flex;flex-wrap:wrap;padding:10px}
+ .steptitle{display:none}.step{padding:6px}
+ .sectionhead{align-items:flex-start;flex-direction:column}
+ [data-skin="3"] .s3 .cols4,[data-skin="4"] .contents .s3 .inputs,[data-skin="5"] .contents .cols4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-skin="2"] .poolbody,[data-skin="4"] .rightwatch{grid-template-columns:minmax(0,1fr)}
+ [data-skin="5"] #shell{grid-template-columns:65px minmax(0,1fr)}.sidebar .navitem{font-size:0;justify-content:center;gap:0}
+ .sidebar .logo{padding-inline:5px}.sidebar .logo>div,.sidebar .navgroup,.sidebar .status{display:none}
+ .bindline{flex-wrap:wrap}.shoptiles{grid-template-columns:1fr}
+ .tools .row{margin-left:0}.varacts,[data-skin="4"] .varacts,[data-skin="5"] .varacts{grid-template-columns:1fr 1fr}
+ .modes{flex-wrap:wrap}.modes button{padding:6px 8px}
+ .bar,.producthead{padding:12px}.producthead>.grow{flex-basis:75%}
+ .path{font-size:13.5px}.pagehead h2{font-size:20px}
+ .brandrow .status{flex-wrap:wrap}.editor .heading h2{font-size:18px}
+ .cols4,.site,.checklist{min-width:0}
+}
+@media(max-width:545px){
+ .look{font-size:13.5px;white-space:normal;height:44px}.look span{max-width:4.5em}
+ .palette{gap:5px}.palette span{gap:3px}
+ .tools .row,.facts,.field .label{flex-wrap:wrap}
+ .bullet,[data-skin="3"] .bullet{grid-template-columns:1fr auto}
+ .bullet input,.bullet textarea{grid-row:2;grid-column:1/-1}.bullet .count{grid-column:2;grid-row:1}
+ .editor .cols4,[data-skin="3"] .editorform .cols4,[data-skin="3"] .s3 .cols4,[data-skin="4"] .contents .s3 .inputs,[data-skin="5"] .contents .cols4{grid-template-columns:minmax(0,1fr)}
+ .shopstatus{flex-wrap:wrap}
+}
+/* 维持常用桌面宽度下的阅读节奏 */
+.shopname .grow{overflow-wrap:anywhere}
+.shopmeta code{overflow-wrap:normal;word-break:break-all}
+.editor .label label{max-width:100%}
+[data-skin="2"] .editor .field label{white-space:nowrap}
+[data-skin="2"] .editor .bindline,.sidecheck .bindline{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:6px;padding-top:12px}
+[data-skin="2"] .editor .bindline code,.sidecheck .bindline code{grid-column:1/-1;grid-row:2;display:block;padding:8px 10px;border-radius:var(--r);background:var(--soft);word-break:break-all;line-height:1.5}
+.sidecheck .bindline{padding-top:0}
+.sidecheck .bindline button{margin:0}
+[data-skin="2"] .copyfields input[aria-invalid=true]{border-color:var(--red)}
+[data-skin="2"] .contents .copyfields .label{font-size:13.5px}
+[data-skin="2"] .contents .copyfields .count.bad{white-space:normal}
+[data-skin="2"] .copyfields input:not(:focus){text-overflow:ellipsis}
+[data-skin="2"] .copyfields textarea{scrollbar-width:thin}
+[data-skin="2"] .copyfields .bullets .bullet{gap:6px;grid-template-columns:53px minmax(0,1fr) 70px}
+[data-skin="2"] .copyfields .bullets .bullet textarea{height:36px;min-height:36px;padding-block:6px;resize:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-skin="2"] .copyfields .bullets .bullet textarea:focus{height:66px;overflow:auto;white-space:pre-wrap}
+[data-skin="2"] .s1:focus-within .sectionhead,[data-skin="2"] .s2:focus-within .sectionhead{background:var(--wash);color:var(--accent)}
+[data-skin="3"] .shop .shopmeta{gap:18px}
+[data-skin="3"] .shopmeta span{padding-left:14px;border-left:1px solid var(--edge)}
+[data-skin="3"] .editorform .sectionhead h3{font-size:18px}
+[data-skin="3"] .step{position:relative;gap:12px;padding:9px 7px}
+[data-skin="3"] .step[aria-current=step]{background:none;color:var(--accent)}
+[data-skin="3"] .step[aria-current=step] .stepnum{box-shadow:0 0 0 4px var(--wash)}
+[data-skin="3"] .stepnum{width:27px;height:27px;font-family:Georgia,serif;font-size:15px}
+@media(min-width:851px){
+ [data-skin="3"] .productbody{grid-template-columns:204px minmax(0,1fr)}
+ [data-skin="3"] .steps{padding:30px 18px}
+ [data-skin="3"] .step:not(:last-child):after{content:"";position:absolute;left:20px;top:calc(100% - 3px);height:22px;width:1px;background:var(--edge)}
+ [data-skin="3"] .contents .sectionhead h3:after{content:"";width:44px;height:1px;background:#D7BB97;margin-left:8px}
+ [data-skin="3"] .contents .s1 .inputs{grid-template-columns:1fr 1.45fr 1.05fr}
+ [data-skin="3"] .editorform>.block{grid-template-columns:232px minmax(0,1fr);column-gap:24px}
+}
+:is([data-skin="3"],[data-skin="4"],[data-skin="5"]) .colors{display:grid;flex:1 0 100%;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+:is([data-skin="3"],[data-skin="4"],[data-skin="5"]) .color{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;position:relative;text-align:left;padding:8px 10px}
+:is([data-skin="3"],[data-skin="4"],[data-skin="5"]) .color .ico{position:absolute;top:9px;right:10px}
+:is([data-skin="3"],[data-skin="4"],[data-skin="5"]) .color .dot{grid-row:1/3;width:30px;height:30px;border-radius:6px}
+.colorname{font-weight:550;overflow-wrap:anywhere}
+.color span{overflow-wrap:anywhere}
+[data-skin="3"] .color{border-radius:12px;padding:11px 13px;border:0}
+[data-skin="3"] .color .dot{width:35px;height:35px;transform:rotate(-5deg);background-image:repeating-linear-gradient(45deg,transparent 0 2px,#fff2 2px 3px),repeating-linear-gradient(-45deg,transparent 0 2px,#0001 2px 3px)!important;box-shadow:0 1px 4px #74522224}
+[data-skin="4"] .color[aria-pressed=true]{background:#253349;border-color:#40526B}
+[data-skin="4"] .pool summary,[data-skin="5"] .pool summary{gap:8px;padding-inline:12px}
+[data-skin="5"] .pool h3{font-size:15px}
+[data-skin="5"] .pool .barcode{width:35px;height:35px}
+.sidebar{height:calc(100dvh - var(--dock) - var(--extra,44px))}
+.sidebar .logo{padding-inline:6px;gap:10px}.sidebar .logo .note{margin-top:4px}
+.sidebar .note,.sidebar h1{white-space:nowrap}
+@media(max-width:1360px){
+ .sidebar .logo{padding-inline:2px}.sidebar .mark{width:33px;height:33px}
+ .sidebar .navitem{padding-inline:9px;gap:9px}
+}
+@media(min-width:851px) and (max-width:1000px){
+ .sidebar .logo{flex-wrap:wrap}
+}
+@media(max-height:820px){
+ .sidebar{padding-top:22px;padding-bottom:14px}
+ .sidebar .logo{padding-bottom:12px}
+ .sidebar .navgroup{margin-block:12px 4px}
+ .sidebar .navitem{min-height:42px;padding-block:10px}
+ .sidebar .status{padding-top:22px;gap:8px}
+}
+@media(max-height:675px){
+ .sidebar .navitem{min-height:36px;padding-block:7px}
+ .sidebar nav{gap:3px}
+}
+@media(max-width:850px){
+ .sidebar .logo{padding:0 3px 24px}
+ [data-skin="2"] .editor .field{grid-template-columns:116px minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="switcher"><div class="compare">
+ <div class="clabel"><span id="comparisonIcon"></span><span>方案对比</span></div>
+ <div id="looks" role="group" aria-label="五套界面方案"></div>
+ <div class="quick" role="group" aria-label="高频页面切换"><button data-do="page" data-val="0"><b>A</b>店铺档案</button><button data-do="page" data-val="1"><b>B</b>在线填款</button></div>
+ <button id="fold" class="tool" data-do="fold" title="收起方案说明" aria-expanded="true" aria-controls="profile"></button>
+</div></header>
+<div id="profile"></div>
+<div id="shell"></div>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<dialog id="pop" aria-labelledby="poptitle"></dialog>
+<!-- 数据列表取自项目原表单，拷贝进本文件，不依赖原始页面 -->
+<datalist id="dl-fabric">
+  <option value="85%锦纶, 15%氨纶"></option>
+  <option value="82%锦纶, 18%氨纶"></option>
+  <option value="95%棉, 5%氨纶"></option>
+  <option value="90%莫代尔, 10%氨纶"></option>
+  <option value="80%涤纶, 20%氨纶"></option>
+</datalist>
+<datalist id="dl-style">
+  <option value="无痕">Seamless</option>
+  <option value="日常">Everyday</option>
+  <option value="经典">Classic</option>
+  <option value="休闲">Casual</option>
+  <option value="蕾丝">Lace</option>
+  <option value="运动">Sporty</option>
+  <option value="聚拢">Push-Up</option>
+  <option value="简约">Minimalist</option>
+  <option value="复古">Vintage</option>
+  <option value="波西米亚">Bohemian</option>
+</datalist>
+<datalist id="dl-item-style">
+  <option value="法式半杯文胸">Balconette</option>
+  <option value="抹胸文胸">Bandeau</option>
+  <option value="无钢圈背心文胸">Bralette</option>
+  <option value="吊带背心文胸">Cami</option>
+  <option value="半杯文胸">Demi</option>
+  <option value="全罩杯">Full-Coverage</option>
+  <option value="长款文胸">Longline</option>
+  <option value="显小文胸">Minimiser</option>
+  <option value="模杯文胸">Molded</option>
+  <option value="无垫薄杯">Non-Padded</option>
+  <option value="哺乳文胸">Nursing</option>
+  <option value="加厚衬垫">Padded</option>
+  <option value="深V文胸">Plunge</option>
+  <option value="聚拢文胸">Push-Up</option>
+  <option value="无痕文胸">Seamless</option>
+  <option value="运动文胸">Sports</option>
+  <option value="隐形粘贴文胸">Stick-On</option>
+  <option value="T恤文胸">T-Shirt</option>
+  <option value="比基尼内裤">Bikini</option>
+  <option value="三角裤">Brief</option>
+  <option value="低腰平角裤">Hipster</option>
+  <option value="平角裤">Boyshort</option>
+  <option value="丁字裤">Thong</option>
+  <option value="巴西裤">Cheeky</option>
+  <option value="塑身连体衣">Bodysuit</option>
+</datalist>
+<datalist id="dl-special-size">
+  <option value="标准">Standard</option>
+  <option value="大码">Plus Size</option>
+  <option value="小码">Petite</option>
+  <option value="高个">Tall</option>
+  <option value="孕妇">Maternity</option>
+</datalist>
+<datalist id="dl-closure">
+  <option value="后排扣">Hook &amp; Eye</option>
+  <option value="套头">Pull-On</option>
+  <option value="前卡扣">Clips</option>
+  <option value="前磁扣">Magnetic</option>
+  <option value="搭扣">Buckle</option>
+  <option value="纽扣">Button</option>
+  <option value="魔术贴">Hook &amp; Loop</option>
+  <option value="粘贴">Adhesive</option>
+  <option value="按扣">Snap</option>
+  <option value="系带">Tie</option>
+  <option value="拉链">Zipper</option>
+</datalist>
+<datalist id="dl-strap">
+  <option value="可调节肩带">Adjustable</option>
+  <option value="固定双肩带">Non-Adjustable</option>
+  <option value="可拆卸肩带">Convertible</option>
+  <option value="无肩带">Strapless</option>
+  <option value="工字背">Racerback</option>
+  <option value="挂脖">Halter</option>
+  <option value="隐形肩带">Invisible</option>
+  <option value="单肩斜肩带">One Shoulder</option>
+  <option value="细肩带">Spaghetti</option>
+</datalist>
+<datalist id="dl-underwire">
+  <option value="无钢圈">Wire Free</option>
+  <option value="有钢圈">Wired</option>
+</datalist>
+<datalist id="dl-back-style">
+  <option value="U型背">U-Back</option>
+  <option value="工字背">Racerback</option>
+  <option value="交叉背">Criss-Cross Back</option>
+  <option value="T字背">T-Back</option>
+  <option value="Y型背">Y-Back</option>
+  <option value="V型背">V-Back</option>
+  <option value="系带背">Strappy Back</option>
+  <option value="绑带背">Tie Back</option>
+  <option value="镂空背">Keyhole Back</option>
+  <option value="无背">Backless</option>
+</datalist>
+<datalist id="dl-bra-design">
+  <option value="T恤日常文胸">T-Shirt</option>
+  <option value="定型模杯文胸">Contour</option>
+  <option value="法式无钢圈薄款">Bralette</option>
+  <option value="聚拢文胸">Push-Up</option>
+  <option value="运动文胸">Sports</option>
+  <option value="抹胸文胸">Bandeau</option>
+  <option value="显小收胸文胸">Minimizer</option>
+  <option value="U型深V文胸">U-Plunge</option>
+  <option value="长款收腹文胸">Longline</option>
+  <option value="美背矫正文胸">Posture</option>
+  <option value="哺乳文胸">Nursing</option>
+  <option value="孕妇文胸">Maternity</option>
+  <option value="隐形粘贴胸贴">Adhesive</option>
+  <option value="少女发育文胸">Training</option>
+  <option value="术后义乳文胸">Mastectomy</option>
+</datalist>
+<datalist id="dl-rise">
+  <option value="高腰">High Rise</option>
+  <option value="中腰">Mid Rise</option>
+  <option value="低腰">Low Rise</option>
+</datalist>
+<script>
+'use strict';
+const $ = (q, root=document) => root.querySelector(q);
+const $$ = (q, root=document) => Array.from(root.querySelectorAll(q));
+const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = obj => JSON.parse(JSON.stringify(obj));
+const icons={
+ layers:'M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',
+ store:'M4 10v11h16V10M3 4h18l1 5a3.3 3.3 0 0 1-6.7 0 3.3 3.3 0 0 1-6.6 0A3.3 3.3 0 0 1 2 9z M9 21v-6h6v6',
+ shield:'M12 2 3.8 5v6.2c0 5.3 4 8.6 8.2 10.8 4.2-2.2 8.2-5.5 8.2-10.8V5z M8.5 11.8l2.5 2.5 4.8-5',
+ shieldOff:'M12 2 3.8 5v6.2c0 5.3 4 8.6 8.2 10.8 4.2-2.2 8.2-5.5 8.2-10.8V5z M12 8v4m0 3v.2',
+ pen:'M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M17.5 2.5a2.83 2.83 0 0 1 4 4L12 16l-5 1 1-5z',
+ send:'m21.5 2.5-7 19-4.4-8-8-4.2zM10.1 13.5 21 3',
+ monitor:'M3 4h18v14H3zM8 21h8M12 18v3M6 11h3l2-4 3 8 2-4h2',
+ search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ chevron:'m6 9 6 6 6-6',up:'m6 15 6-6 6 6',right:'m9 6 6 6-6 6',
+ reset:'M3 12a9 9 0 1 1 2 5M3 5v7h7',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+ check:'m5 12 4 4L19 6',yes:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7.5 12l3 3 6-6',
+ user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
+ add:'M5 12h14M12 5v14',close:'M6 6l12 12M6 18 18 6',
+ trash:'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7',
+ copy:'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5Q3 3 3 5v8q0 2 2 2',
+ folder:'M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v2H6L3 19h16l3-9h-1',
+ barcode:'M3 4v16m4-16v12M10 4v16m4-16v16M17 4v12m4-12v16M7 19v1m10-1v1',
+ save:'M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8',
+ truck:'M3 17H2V5h13v12H8M15 9h4l3 4v4h-2m-5 0h1M8 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M21 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
+ tag:'M3 3h9l10 10-9 9L3 12zM9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.3',
+ table:'M3 4h18v16H3zM3 9h18M3 14.5h18M9 9v11',
+ download:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',
+ box:'m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5',
+ pics:'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+ note:'M5 3h11l3 3v15H5zM9 9h6M9 13h6M9 17h4'
+};
+const icon = k => k ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>` : '';
+const logo=`<span class="mark"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 2 29 9 16 16 3 9Z"/><path opacity=".76" d="M3 12 14.5 18.2V31L3 24.5Z"/><path opacity=".52" d="M17.5 18.2 29 12v12.5L17.5 31Z"/><path fill="var(--brand)" d="m15 6 6.8 3.3L15 12.8 8.7 9.3Z"/></svg></span>`;
+const btn=(action,label,symbol='',cls='',val='',extra='')=>`<button type="button" class="btn ${cls}" data-do="${action}" data-val="${esc(val)}" ${extra}>${icon(symbol)}${esc(label)}</button>`;
+const link=(action,label,symbol='',val='',title='')=>`<button type="button" class="tapped" data-do="${action}" data-val="${esc(val)}" title="${esc(title||label)}">${icon(symbol)}${esc(label)}</button>`;
+const tool=(action,title,symbol,val='')=>`<button type="button" class="tool" data-do="${action}" data-val="${esc(val)}" aria-label="${esc(title)}" title="${esc(title)}">${icon(symbol)}</button>`;
+const hint=txt=>`<span tabindex="0" role="note" class="hint" aria-label="${esc(txt)}">${icon('info')}</span>`;
+const badge=(s,cls='',sym='')=>`<span class="badge ${cls}">${icon(sym)}${esc(s)}</span>`;
+const opt=(v,label,cur)=>`<option value="${esc(v)}" ${v==cur?'selected':''}>${esc(label)}</option>`;
+const check=(a,label,on,val='')=>`<label class="check"><input type="checkbox" data-check="${a}" data-val="${esc(val)}" ${on?'checked':''} aria-label="${esc(label||'选择')}">${esc(label)}</label>`;
+const req='<span class="req" aria-hidden="true">*</span>';
+const themes=[
+ ['云白极简','现代 SaaS','轻边框、宽间距，主次操作分明','新手与日常多店运营',['#FFFFFF','#F5F7FC','#385BD9','#19243B']],
+ ['精密 ERP','跨境 ERP','店铺总表、横排字段、紧凑双栏','每天批量录入数十款的熟手',['#E8EEF5','#D3DEE9','#21639E','#233D59']],
+ ['杏米纸感','柔和纸页','横排店册、页边分题，拉开阅读行距','连续录品与长文案校对',['#FFFAEF','#F4E9D7','#965531','#50392A']],
+ ['午夜终端','深石板蓝灰','三栏联动、实时检查、柔金焦点','夜班运营与多屏核对',['#151D2B','#1F2B3E','#ADBEED','#E9C38C']],
+ ['紫藤侧栏','全局侧导航','左侧常驻六页签，右侧按需切店','频繁跨模块切换的管理者',['#F6F5FC','#E2DAFF','#7053B6','#282441']]
+];
+const tabs=[
+ ['store','店铺档案与条码池'],['pen','在线填款录入'],['send','生成英文文案与选店下发'],
+ ['monitor','紫鸟两段式队列监控'],['search','异构 SKU 反查与大模型配置'],['grid','类目节点总控']
+];
+const steps=[['基础与图库','基础信息、品类与图库','pics'],['英文文案','英文文案直填','pen'],['产品详情','产品详情','note'],['报价包装','报价与包装','box'],['变体与 UPC','变体关系与 UPC','layers']];
+const presetCats=[{"id":"active_leggings","label":"女士运动打底裤 (Leggings)｜运动服饰 › 打底裤","node":"1046592","zh":["服饰鞋包","女士","服装","运动服饰","打底裤"],"en":["Clothing, Shoes & Jewelry","Women","Clothing","Active","Leggings"],"alpha":true},{"id":"everyday_bras","label":"女士日常文胸 (Everyday Bras)｜内衣 › 文胸 › 日常文胸","node":"2376204011","zh":["服饰鞋包","女士","服装","内衣睡衣家居服","内衣","文胸","日常文胸"],"en":["Clothing, Shoes & Jewelry","Women","Clothing","Lingerie, Sleep & Lounge","Lingerie","Bras","Everyday Bras"],"alpha":false},{"id":"sports_bras","label":"女士运动文胸 (Sports Bras)｜内衣 › 文胸 › 运动文胸","node":"1044990","zh":["服饰鞋包","女士","服装","内衣睡衣家居服","内衣","文胸","运动文胸"],"en":["Clothing, Shoes & Jewelry","Women","Clothing","Lingerie, Sleep & Lounge","Lingerie","Bras","Sports Bras"],"alpha":false},{"id":"shapewear_thigh_slimmers","label":"女士塑身束腿裤 (Thigh Slimmers)｜内衣 › 塑身衣 › 束腿塑身裤","node":"1294872011","zh":["服饰鞋包","女士","服装","内衣睡衣家居服","内衣","塑身衣","束腿塑身裤"],"en":["Clothing, Shoes & Jewelry","Women","Clothing","Lingerie, Sleep & Lounge","Lingerie","Shapewear","Thigh Slimmers"],"alpha":true},{"id":"womens_panties","label":"女士丁字裤 (G-Strings & Thongs)｜内衣 › 女士内裤 › 丁字裤","node":"20510777011","zh":["服饰鞋包","女士","服装","内衣睡衣家居服","内衣","女士内裤","丁字裤"],"en":["Clothing, Shoes & Jewelry","Women","Clothing","Lingerie, Sleep & Lounge","Lingerie","Panties","G-Strings & Thongs"],"alpha":true}];
+const factoryHeaders=["*款号(必填)","中文品名(选填)","细分品类(选填)","竞品ASIN(推荐)","变体模式(选填)","*颜色(必填)","*尺码(必填)","*美金售价(必填)","变体标题(选填)","免UPC(选填)","UPC条码(选填)","*面料成分(必填)","*风格(必填)","*商品款式(必填)","*特殊尺寸(必填)","*单位计数(必填)","*扣合類型(必填)","*肩带类型(必填)","*内衣类型(必填)","*背部样式(必填)","*胸罩设计(必填)","*腰型(内裤必填)","*包装长(cm,必填)","*包装宽(cm,必填)","*包装高(cm,必填)","*包装重量(kg,必填)","*英文标题(必填)","商品亮点(推荐)","*要点1(必填)","要点2(推荐)","要点3(推荐)","要点4(推荐)","要点5(推荐)","*产品描述(必填)","后台搜索词(推荐)","图片目录(选填)"];
+const brandModes={
+ GENERIC_EXEMPT:'Generic 无品牌免码',BRAND_EXEMPT:'备案品牌免码 · GTIN 豁免',BRAND_WITH_UPC:'品牌 + 本地 UPC 条码池'
+};
+const riskModes={MAINSTREAM_AD_SAFE:'主流内衣保广告挡位',EXOTIC_RELAXED:'Exotic 情趣节点挡位'};
+const variations={COLOR_SIZE:'颜色 + 尺码',COLOR_ONLY:'仅颜色变体',SIZE_ONLY:'仅尺码变体',NONE:'无变体（单品）'};
+const fields=[
+ ['fabric','面料成分','fabric'],['styleName','风格','style'],['itemStyle','商品款式','item-style'],['specialSize','特殊尺寸','special-size'],
+ ['unitCount','单位计数',''],['closureType','扣合类型','closure'],['strapType','肩带类型','strap'],['underwireType','内衣类型（钢圈）','underwire'],
+ ['backStyle','背部样式','back-style'],['braDesign','胸罩设计','bra-design'],['riseStyle','腰型','rise']
+];
+const packs=[['pkgLengthCm','包装长 (cm)'],['pkgWidthCm','包装宽 (cm)'],['pkgHeightCm','包装高 (cm)'],['pkgWeightKg','包装重量 (kg)']];
+const limits={enTitle:75,enHighlights:125,enDescription:2000,enSearchTerms:250};
+const copyLabels={enTitle:'商品名称',enHighlights:'商品亮点',enDescription:'产品描述',enSearchTerms:'后台搜索词'};
+for(let i=1;i<=5;i++){limits['enBullet'+i]=500; copyLabels['enBullet'+i]='要点 '+i}
+const colorDict=[
+ ['黑色','Black','#30313A'],['米白','Off White','#F2EADB'],['肤色','Beige','#DFB89D'],
+ ['粉色','Blush Pink','#E5A7B1'],['酒红色','Burgundy','#85364A'],['白色','White','#FFF'],
+ ['杏色','Apricot','#E7C89C'],['藏青','Navy Blue','#364263'],['蓝色','Blue','#6B8EC1'],['灰色','Heather Grey','#A6ACB9'],
+ ['红色','Red','#B14C47'],['紫色','Lavender','#B8A6D4'],['咖色','Coffee Brown','#936F58'],['绿色','Emerald Green','#597F69']
+];
+const splitColors=s=>[...new Set(String(s||'').split(/[,，、/／;；|]+/).map(x=>x.trim()).filter(Boolean))];
+const splitSizes=s=>[...new Set(String(s||'').toUpperCase().split(/[,，、/／;；|\s]+/).filter(Boolean))];
+const matchColor=(s,dict=colorDict)=>dict.find(d=>d.slice(0,2).some(v=>v.toLowerCase()===s.trim().toLowerCase()));
+const colorEN=c=>matchColor(c)?.[1]||c;
+const sampleColors=colorDict.slice(0,5).map((v,i)=>[...v,[7,7,6,7,6][i]]);
+const zRoot=String.raw`G:\11.23紫鸟\ziniao browser`;
+const newStore=()=>({id:0,storeName:'',merchantNameHint:'',brandMode:'GENERIC_EXEMPT',brandName:'Generic',riskMode:'MAINSTREAM_AD_SAFE',skuMask:'',handlingTime:'5',shippingTemplate:'Migrated Template',stockMin:'55',stockMax:'135',copyAngle:'日常无痕贴身与全天候透气亲肤'});
+const bridge=s=>zRoot+'\\'+s.storeName+'\\自动上架队列';
+const picsRoot=s=>zRoot+'\\'+(s?.storeName||'文--FS.YUNWEN')+'\\产品图片';
+const newVar=(p,c='',s='',price='')=>({color:c,size:s,priceUsd:price,variantTitle:'',gtinExempt:p.gtinExempt,barcode:''});
+function emptyProd(){
+ const p={open:true,selected:true,subCategoryId:'everyday_bras',styleNo:'',cnName:'',referenceAsin:'',imageDir:'',
+   variationMode:'COLOR_SIZE',fixedColor:'',fixedSize:'均码',gtinExempt:true,quickColors:'',quickSizes:'',quickPrice:'',folders:[],direct:0};
+ for(const [k] of [...fields,...packs]) p[k]='';
+ for(const k in limits)p[k]='';
+ p.specialSize='标准';p.unitCount='1';p.variants=[newVar(p)];return p
+}
+function sampleProduct(){
+ const p=Object.assign(emptyProd(),{
+  styleNo:'BR-2602',cnName:'女士无钢圈无痕全罩杯文胸',imageDir:picsRoot(stores[0])+'\\BR-2602',
+  fabric:'82%锦纶, 18%氨纶',styleName:'无痕',itemStyle:'全罩杯',closureType:'后排扣',strapType:'可调节肩带',
+  underwireType:'无钢圈',backStyle:'U型背',braDesign:'T恤日常文胸',
+  pkgLengthCm:'25',pkgWidthCm:'20',pkgHeightCm:'4',pkgWeightKg:'0.18',
+  enTitle:"Women's Wireless Everyday Comfort T-Shirt Bra Full Coverage",
+  enHighlights:'82% Nylon, 18% Spandex, Wire-Free Support, Adjustable Straps, Smooth Cups',
+  enDescription:'This wireless T-shirt bra pairs smooth full-coverage cups with a soft stretch band. Adjust the shoulder straps and hook-and-eye back for a comfortable fit under everyday tops.',
+  enBullet1:'Smooth, full-coverage cups sit flat under fitted T-shirts and blouses.',
+  enBullet2:'A wide stretch band provides wire-free support for everyday wear.',
+  enBullet3:'Adjustable shoulder straps let you fine-tune the fit on each side.',
+  enBullet4:'The U-shaped back helps keep the straps in place as you move.',
+  enBullet5:'A hook-and-eye closure offers multiple band settings.',
+  enSearchTerms:'seamless everyday wireless bra smooth cup adjustable strap soft stretch',
+  quickColors:sampleColors.map(v=>v[1]).join(', '),quickSizes:'34B, 34C, 36B',quickPrice:'22.99',folders:clone(sampleColors)
+ });
+ generate(p);return p
+}
+let skin=1,page=0,mode='builder',stores,edit,edits,nextID,pool,poolOpen,poolText,poolMsg,products,cats,scope,rootDir,backup,
+ inventory,defaultCat,productDir,selectedStyles,selectedStores,tasks,skuQuery,settings;
+function reset(){
+ stores=[{...newStore(),id:1,storeName:'文--FS.YUNWEN',merchantNameHint:'FengJiWen',skuMask:'UW_{HASH6}_{IDX2}'},
+  {...newStore(),id:2,storeName:'小艳---DUKONGQI',brandMode:'BRAND_WITH_UPC',brandName:'DUKONGQI',skuMask:'DK-{CHAR2}-{SEQ3}',copyAngle:'柔软包覆与自然支撑'}];
+ edit=clone(stores[0]);edits=new Map([[1,edit]]);nextID=3;pool=new Set();poolOpen=false;poolText=poolMsg='';
+ cats=clone(presetCats);products=[sampleProduct()];inventory=[];scope='1';rootDir=picsRoot(stores[0]);backup=false;
+ defaultCat='everyday_bras';productDir=rootDir+'\\BR-2602';selectedStyles=new Set();selectedStores=new Set([1]);tasks=[];skuQuery='';
+ settings={provider:'',model:'',min:25,max:65,wait:180,path:zRoot};mode='builder';
+}
+const cat=id=>cats.find(c=>c.id===id)||cats[0];
+const store=id=>stores.find(s=>s.id==id);
+const paths=c=>['zh','en'].map(k=>`<div class="path"><b>${k==='zh'?'中文':'英文'}路径</b><span>${(c[k]||[]).map((x,i,a)=>i===a.length-1?'<strong>'+esc(x)+'</strong>':esc(x)).join('<i>›</i>')||'未填写'}</span></div>`).join('');
+const record=(k,v)=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+const sumPics=p=>p.folders.reduce((a,f)=>a+f[3],0)+(p.direct||0);
+const activeRows=p=>p.variationMode==='NONE'?p.variants.slice(0,1):p.variants;
+const variantsCount=p=>new Set(activeRows(p).map(v=>p.variationMode==='SIZE_ONLY'?p.fixedColor:v.color).filter(Boolean)).size;
+const titleFor=(p,v)=>{
+ let s=p.enTitle.trim().replace(/\s+/g,' ');if(!s)return '';
+ const extra=[p.variationMode!=='SIZE_ONLY'?colorEN(v.color):'',p.variationMode!=='COLOR_ONLY'?v.size.trim().toUpperCase():''].filter(x=>x&&!s.toLowerCase().includes(x.toLowerCase()));
+ const suffix=extra.length?', '+extra.join(', '):'';
+ if(s.length+suffix.length>75){s=s.slice(0,75-suffix.length).trim();if(s.lastIndexOf(' ')>19)s=s.slice(0,s.lastIndexOf(' '))}
+ return (s+suffix).slice(0,75)
+};
+function generate(p){
+ const colors=p.variationMode==='SIZE_ONLY'?['']:splitColors(p.quickColors);
+ const sizes=p.variationMode==='COLOR_ONLY'?['']:splitSizes(p.quickSizes);
+ if(!colors.length||!sizes.length){toast('请先填写批量颜色和尺码。');return}
+ if(colors.length*sizes.length>1200){toast('单款预览最多展示 1200 行。');return}
+ const rows=[];
+ for(const color of colors)for(const size of sizes){
+  const prev=p.variants.find(v=>v.color.toLowerCase()===color.toLowerCase()&&v.size.toUpperCase()===size);
+  const v=prev?{...prev}:newVar(p,color,size,p.variants[0]?.priceUsd||'');
+  if(p.quickPrice)v.priceUsd=p.quickPrice;
+  if(!v.variantTitle)v.variantTitle=titleFor(p,v);
+  rows.push(v)
+ }
+ p.variants=rows;p.gtinExempt=rows.every(v=>v.gtinExempt);return rows.length
+}
+let timer;
+function toast(msg){
+ clearTimeout(timer);const t=$('#notice');t.textContent=msg;t.hidden=false;
+ timer=setTimeout(()=>t.hidden=true,3200)
+}
+const pop=$('#pop');
+let confirmAction;
+function dialog(title,content,action,callback){
+ pop.innerHTML=`<div class="heading"><h2 id="poptitle">${esc(title)}</h2>${tool('cancel','关闭','close')}</div><div class="stack">${content}</div><div class="row dialogbuttons">${btn('cancel',action?'取消':'关闭')}${action?btn('accept',action,'','pri'):''}</div>`;
+ confirmAction=callback;pop.showModal()
+}
+function ask(title,text,action,cb){dialog(title,'<p>'+esc(text)+'</p>',action,()=>{pop.close();cb()})}
+async function copyText(str,msg){
+ try{await navigator.clipboard.writeText(str);toast(msg)}
+ catch{
+  const t=document.createElement('textarea');t.value=str;t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(t);t.select();
+  let done=false;try{done=document.execCommand('copy')}catch{}t.remove();
+  if(done)toast(msg);else{dialog('复制到剪贴板','<p>请按 Ctrl+C 复制已选内容。</p><textarea readonly>'+esc(str)+'</textarea>');$('textarea',pop).select()}
+ }
+}
+// 微缩图直接绘制五套实际面板结构
+function thumbnail(i){
+ const [paper,bg,a,b]=themes[i-1][4];
+ const r=(x,y,w,h,c,rad=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rad}" fill="${c}"/>`;
+ const lines=(x,y,w,c)=>[0,4,8].map((v,j)=>r(x,y+v,j===2?w*.72:w,2,c)).join('');
+ let svg=r(0,0,46,32,bg,4);
+ if(i===1)svg+=r(2,2,42,28,paper,3)+r(5,5,9,3,a)+r(5,12,11,14,'#DFE7FC')+lines(20,13,20,'#BBC8E5')+r(33,5,8,3,a);
+ if(i===2)svg+=r(2,2,42,28,paper)+r(2,2,42,5,b)+r(4,9,38,3,a)+[4,17,30].map(x=>lines(x,15,11,'#A9BFD4')).join('');
+ if(i===3)svg+=r(3,3,40,26,paper,3)+r(6,6,16,6,'#D9AD7A',2)+r(24,6,16,6,'#EBD2B3',2)+r(6,16,8,3,a)+lines(18,16,21,'#E4CBA9');
+ if(i===4)svg+=r(1,1,44,30,paper,3)+r(4,4,38,4,'#465B78')+r(4,11,9,16,'#35496A')+lines(16,12,13,a)+r(32,11,10,16,'#35496A')+r(34,14,6,3,b);
+ if(i===5)svg+=r(1,1,44,30,paper,3)+r(1,1,12,30,'#62528C',2)+lines(3,7,8,bg)+r(16,5,12,3,a)+r(35,11,7,16,bg)+lines(16,13,16,'#C4B9E6');
+ return '<svg class="thumb" viewBox="0 0 46 32" aria-hidden="true">'+svg+'</svg>'
+}
+function compare(){
+ $('#comparisonIcon').innerHTML=icon('layers');$('#fold').innerHTML=icon('up');
+ $('#looks').innerHTML=themes.map(([name,desc,what,who,pal],i)=>`<button class="look ${skin===i+1?'chosen':''}" data-do="skin" data-val="${i+1}" aria-pressed="${skin===i+1}" title="${desc} · ${what}&#10;适合：${who}&#10;${pal.join('  ')}　Alt+${i+1}">${thumbnail(i+1)}<span><b class="num">0${i+1}</b>${name}</span></button>`).join('');
+ const [,desc,what,who,pal]=themes[skin-1];
+ $('#profile').innerHTML=`<div class="compare"><div class="row"><b>${desc}</b>${what}</div><span class="sep"></span><div class="row gap5">${icon('user')}适合：${who}</div><span class="sep"></span><div class="palette">${pal.map(c=>'<span><i style="background:'+c+'"></i>'+c+'</span>').join('')}</div><div class="end">${link('reset','还原示例','reset')}</div></div>`;
+ $$('.quick button').forEach((b,i)=>b.setAttribute('aria-pressed',i===page));
+}
+function navigation(){
+ const side=skin===5;
+ const status=`<div class="row status"><button class="local" data-do="about" title="查看预览范围"><span class="pip"></span>离线预览 ${icon('info')}</button>${side?'':'<span class="sep"></span>'}${link('pool','UPC 余量 '+pool.size,'barcode')}</div>`;
+ const items=tabs.map(([symbol,name],i)=>`${side?({0:'<div class="navgroup">上架工作区</div>',4:'<div class="navgroup">工具与配置</div>'}[i]||''):''}<button class="navitem" data-do="tab" data-val="${i}" ${page===i?'aria-current="page"':''} title="${'①②③④⑤⑥'[i]} ${i===1?'工厂导表与配图体检 · 在线填款录入':name}">${icon(symbol)}<span class="navnum">0${i+1}</span>${esc(i===1&&mode==='excel'&&page===1?'工厂导表与配图体检':side&&i===4?'SKU 反查与大模型配置':name)}${i===5?' ('+cats.length+')':''}</button>`).join('');
+ if(side)return `<aside class="sidebar"><div class="logo">${logo}<div><h1>自动上架总控台</h1><div class="note">亚马逊美国站 · 内衣类目</div></div></div><nav aria-label="全局导航">${items}</nav>${status}</aside>`;
+ return `<header class="appbar"><div class="frame spread brandrow"><div class="logo">${logo}<h1>亚马逊美国站 · 内衣多店裂变自动上架总控台</h1></div>${status}</div><nav class="frame tabs" aria-label="全局导航">${items}</nav></header>`;
+}
+function pageHead(title,info='',actions=''){
+ return `<div class="pagehead spread wrap"><div><h2>${esc(title)}</h2>${info?'<p>'+esc(info)+'</p>':''}</div><div class="row wrap">${actions}</div></div>`;
+}
+function blockHead(n,label,sym,note=''){
+ return `<div class="spread sectionhead"><h3><span class="secno">0${n}</span><span class="titleicon">${icon(sym)}</span>${esc(label)}</h3>${note?'<span class="note">'+note+'</span>':''}</div>`
+}
+function shopState(s){return s.merchantNameHint.trim()?badge(s.merchantNameHint,'ok','shield'):badge('未填校验词','pending','shieldOff')}
+function shopMode(s){return s.brandMode==='GENERIC_EXEMPT'?'Generic 免码':s.brandMode==='BRAND_EXEMPT'?'备案品牌免码':'品牌 + UPC'}
+function directory(){
+ const unfilled=stores.filter(s=>!s.merchantNameHint.trim()).length;
+ const header=`<div class="heading"><h3 class="row">紫鸟店铺 <span class="total">${stores.length}</span></h3>${skin===2?'<div class="grow note">点击行编辑 · '+(unfilled?unfilled+' 家待补防串店校验词':'已配置全部校验词')+'</div>':''}${link('newStore','新增店铺','add')}</div>`;
+ const shopActions=s=>`${link('copyPath','复制紫鸟绑定目录','copy',s.id,bridge(s))}${tool('removeStore','删除 '+s.storeName,'trash',s.id)}`;
+ const list=skin===2?`<div class="gridbox"><table class="ledger"><thead><tr><th>店铺显示名称</th><th>品牌与条码</th><th>防串店校验词</th><th>SKU 掩码</th><th>风控挡位</th><th>备货期</th><th>子体库存</th><th>操作</th></tr></thead><tbody>${stores.map(s=>`<tr data-do="store" data-val="${s.id}" class="${edit.id===s.id?'active':''}"><td><button class="row">${icon(edit.id===s.id?'yes':'store')}<strong>${esc(s.storeName)}</strong></button></td><td>${shopMode(s)}</td><td>${shopState(s)}</td><td class="code">${esc(s.skuMask)}</td><td>${s.riskMode==='MAINSTREAM_AD_SAFE'?'主流保广告':'Exotic'}</td><td>${esc(s.handlingTime)} 天</td><td>${esc(s.stockMin)} – ${esc(s.stockMax)}</td><td><div class="row">${shopActions(s)}</div></td></tr>`).join('')}</tbody></table></div>`:
+ `<div class="shoptiles">${stores.map(s=>`<div class="shop ${edit.id===s.id?'selected':''}" data-do="store" data-val="${s.id}">
+ <button class="row shopname" aria-pressed="${edit.id===s.id}"><span class="mono">${esc(s.storeName.startsWith('小艳')?'艳':s.storeName[0])}</span><span class="grow">${esc(s.storeName)}</span>${icon(edit.id===s.id?'yes':'right')}</button>
+ <div class="row wrap shopstatus">${badge(shopMode(s),'modebadge')}${shopState(s)}</div>
+ <div class="spread shopmeta"><code>${esc(s.skuMask||'自动分配掩码')}</code><span>备货 ${esc(s.handlingTime)} 天</span></div>
+ <div class="spread shoptools">${shopActions(s)}</div></div>`).join('')}</div>`;
+ return `<section class="directory sheet">${header}${stores.length?list:'<div class="blank">点击「新增店铺」建立首份档案</div>'}${unfilled&&skin!==2&&skin!==3?`<button class="row shopalert" data-do="unfilled">${icon('shieldOff')} ${unfilled} 家待补防串店校验词 ${icon('right')}</button>`:''}</section>`
+}
+function poolPanel(){
+ return `<details class="pool sheet" ${poolOpen?'open':''}><summary class="row"><span class="barcode">${icon('barcode')}</span><div class="grow"><h3 aria-label="本地 UPC / EAN 条码池">${skin===4||skin===5?'':'本地 '}UPC / EAN 条码池</h3><div class="note">余量 <strong class="accent">${pool.size}</strong>　·　已核销 0</div></div><span class="arrow">${icon('chevron')}</span></summary>
+ <div class="poolbody"><p class="note">仅用于「品牌 + 本地 UPC 条码池」。粘贴 12 位 UPC 或 13 位 EAN，每行一个或逗号分隔，自动去重。</p>
+ <textarea id="poolText" rows="3" aria-label="本地 UPC 或 EAN 条码" placeholder="每行输入一个条码">${esc(poolText)}</textarea>
+ ${btn('importCodes','批量导入条码','add','pri')}<span class="note full" role="status">${esc(poolMsg)}</span></div></details>`
+}
+function storeField(key,name,opts={}){
+ const concise={merchantNameHint:'防串店校验词',brandMode:'品牌 / UPC 模式',skuMask:'异构 SKU 掩码',copyAngle:'AI 文案切入角'};
+ const label=skin===2?(concise[key]||name):name;
+ const v=edit[key],id='s-'+key;
+ const attr=`id="${id}" name="${key}" data-store="${key}" ${opts.req?'required':''}`;
+ const el=opts.options?`<select ${attr} title="${esc(opts.info||'')}">${Object.entries(opts.options).map(([k,t])=>opt(k,t,v)).join('')}</select>`:
+ `<input ${attr} value="${esc(v)}" type="${opts.number?'number':'text'}" ${opts.number?'min="1" step="1"':''} ${key==='handlingTime'?'max="30"':''} class="${key==='skuMask'?'code ':''}${!v&&(key==='storeName'||key==='merchantNameHint')?'empty':''}" placeholder="${esc(opts.ph||'')}">`;
+ return `<div class="field ${opts.full?'full':''}"><div class="label"><label for="${id}" title="${name}">${label}${opts.req?req:''}</label>${opts.info?hint(opts.info):''}</div>${opts.preview?`<div class="row">${el}${btn('previewSku','预览','','soft')}</div><div class="skuout" id="skuout" hidden></div>`:el}</div>`
+}
+function binding(s){
+ return s?`<div class="row bindline">${icon('folder')}<span>紫鸟绑定目录</span><code>${esc(bridge(s))}</code>${link('copyPath','复制','copy',s.id)}</div>`:''
+}
+function shopWatch(){
+ return `<h3 class="row">${icon('shield')} 档案检查</h3><div class="kv">${record('防串店锁',edit.merchantNameHint.trim()?'已填校验词':'待补校验词')}${record('条码策略',shopMode(edit))}${record('异构 SKU',edit.skuMask||'自动分配')}${record('FBM 备货',edit.handlingTime+' 天')}${record('随机库存',edit.stockMin+' – '+edit.stockMax)}</div><hr>${binding(store(edit.id))}<p class="note" style="margin-top:12px">只粘贴到对应店铺的紫鸟插件。</p>`
+}
+function shopPage(){
+ const s=store(edit.id);
+ const info=edit.merchantNameHint.trim()?'已设置防串店校验词':'建议补充防串店校验词';
+ const form=`<section class="editor sheet">
+ <div class="heading"><div class="row wrap"><h2>${s?'编辑店铺档案':'新建店铺档案'}</h2><span class="sep"></span><span class="editname">${esc(s?.storeName||'新建紫鸟店铺')}</span></div>
+ <div class="row">${btn('newStore','清空新建','','ghost')}${btn('saveStore',s?'保存修改':'创建并保存','save','pri')}</div></div>
+ <div class="editorform"><section class="block">${blockHead(1,'店铺身份与防串店锁','shield',`<span id="lock" class="row gap5 ${edit.merchantNameHint.trim()?'green':'gold'}">${icon('shield')}${info}</span>`)}
+ <div class="inputs">${storeField('storeName','店铺显示名称',{req:true,ph:'与紫鸟店铺文件夹同名'})}${storeField('merchantNameHint','后台卖家名称校验词',{ph:'填写后台右上角的卖家名片段',info:'绑定及上架时核对亚马逊后台卖家名称，防止串店。'})}</div>
+ ${skin===2?binding(s):''}</section>
+ <section class="block">${blockHead(2,'品牌、风控与异构 SKU','tag','各店独立分配 SKU 掩码')}
+ <div class="inputs">${storeField('brandMode','品牌与 UPC 条码模式',{req:true,options:brandModes,info:'无品牌免码、备案品牌免码，或由本地条码池按需领用核销。'})}
+ ${storeField('brandName','店铺品牌英文名',{ph:'填入店铺备案品牌名'})}
+ ${storeField('riskMode','内衣风控挡位',{options:riskModes,info:'主流挡位拦截成人词、Exotic 节点与 EPA 杀菌词；Exotic 挡位检查 TRO 商标与 EPA 法规词。'})}
+ ${storeField('skuMask','异构 Seller SKU 掩码模板',{ph:'留空自动分配',preview:true,info:'可用占位符：{RAND4} {HASH6} {CHAR2} {DATE_MMDD} {YEAR} {SEQ3} {IDX2}'})}</div></section>
+ <section class="block">${blockHead(3,'FBM 履约与文案','truck','新店默认备货期 5 天')}
+ <div class="inputs cols4">${storeField('handlingTime','FBM 备货期 (天)',{number:true})}${storeField('shippingTemplate','后台运费模板名称')}
+ ${storeField('stockMin','子体随机库存下限',{number:true})}${storeField('stockMax','子体随机库存上限',{number:true})}${storeField('copyAngle','本店 AI 文案叙事切入角',{full:true})}</div></section></div>
+ ${[1,3,5].includes(skin)?binding(s):''}</section>`;
+ const d=directory(),poolHtml=poolPanel();
+ const watch=`<aside class="stack rightwatch"><div class="sidecheck" id="shopwatch">${shopWatch()}</div>${poolHtml}</aside>`;
+ return (skin===5?pageHead(tabs[0][1],'共 '+stores.length+' 家紫鸟店铺 · 各店的同步目录与 SKU 掩码相互独立'):'')+
+ `<div class="stores">${[2,3].includes(skin)?d+form+poolHtml:skin===4?d+form+watch:`<aside class="stack">${d}${poolHtml}</aside>${form}`}</div>`
+}
+// ② 填款字段和校验。空值与校验错误分开处理，不触发浏览器的默认红框。
+const measure=(k,s)=>k==='enSearchTerms'?new TextEncoder().encode(s).length:s.length;
+function issues(p){
+ const list=[];
+ const push=(step,key,label,error=false)=>list.push({step,key,label,error});
+ if(!p.styleNo.trim())push(1,'styleNo','款号');
+ else if(p.selected&&products.some(x=>x!==p&&x.selected&&x.styleNo.trim().toLowerCase()===p.styleNo.trim().toLowerCase()))push(1,'styleNo','款号重复',true);
+ for(const k in limits){
+  const len=measure(k,p[k]);
+  if(!p[k].trim()&&['enTitle','enBullet1','enDescription'].includes(k))push(2,k,copyLabels[k]);
+  if(len>limits[k])push(2,k,copyLabels[k]+'超出 '+(len-limits[k])+(k==='enSearchTerms'?' 字节':' 字符'),true)
+ }
+ for(const [k,name] of fields){
+  if(!p[k].trim()&&(k!=='riseStyle'||cat(p.subCategoryId).alpha))push(3,k,name);
+  else if(k==='unitCount'&&p[k]&&!/^[1-9]\d*/.test(p[k].trim()))push(3,k,'单位计数须为正数',true)
+ }
+ for(const [k,name] of packs){
+  if(!p[k])push(4,k,name);else if(!(Number(p[k])>0))push(4,k,name+'须大于 0',true)
+ }
+ const m=p.variationMode,rows=activeRows(p),pairs=new Set(),colors=new Set(),sizes=new Set();
+ if(m==='SIZE_ONLY'&&!p.fixedColor.trim())push(5,'fixedColor','固定颜色');
+ if(m==='COLOR_ONLY'&&!p.fixedSize.trim())push(5,'fixedSize','固定尺码');
+ rows.forEach((v,j)=>{
+  const c=v.color.trim().toLowerCase(),s=v.size.trim().toUpperCase(),k='v'+j+'-',desc='第 '+(j+1)+' 行';
+  if(m!=='SIZE_ONLY'&&!c)push(5,k+'color',desc+'颜色');
+  if(m!=='COLOR_ONLY'&&!s)push(5,k+'size',desc+'尺码');
+  if(!v.priceUsd)push(5,k+'priceUsd',desc+'售价');
+  else if(!(Number(v.priceUsd)>0))push(5,k+'priceUsd',desc+'售价须大于 0',true);
+  if(v.variantTitle.length>75)push(5,k+'variantTitle',desc+'标题超限',true);
+  if(!v.gtinExempt&&v.barcode&&!/^\d{12,13}$/.test(v.barcode))push(5,k+'barcode',desc+'条码格式错误',true);
+  const pair=(m==='SIZE_ONLY'?'':c)+'|'+(m==='COLOR_ONLY'?'':s);
+  if(pairs.has(pair)&&pair!=='|')push(5,k+(m==='COLOR_ONLY'?'color':'size'),desc+'组合重复',true);
+  pairs.add(pair);colors.add(c);sizes.add(s)
+ });
+ if(m==='COLOR_SIZE'&&!list.some(v=>v.step===5)&&colors.size*sizes.size!==rows.length)push(5,'v0-size','颜色 × 尺码应有 '+colors.size*sizes.size+' 行',true);
+ return list
+}
+function productField(p,i,k,label,{required=false,ph='',wide=false,list='',type='',action='',bullet=false,extra=''}={}){
+ const id='p'+i+'-'+k;
+ const attr=`id="${id}" data-field="${k}" name="${k}" placeholder="${esc(ph)}" ${required?'required':''} ${list?'list="dl-'+list+'" autocomplete="off"':''} ${extra}`;
+ const el=type==='textarea'?`<textarea ${attr} rows="2">${esc(p[k])}</textarea>`:
+ `<input ${attr} type="${type||'text'}" value="${esc(p[k])}" ${type==='number'?'min="0" step="any"':''}>`;
+ const c=limits[k]?`<span class="count" data-count="${k}"></span>`:'';
+ const lbl=`<label for="${id}">${esc(label)}${required?req:''}</label>`;
+ if(bullet)return `<div class="bullet">${lbl}${el}${c}</div>`;
+ return `<div class="field ${wide?'full':''}"><div class="label">${lbl}${c}</div>${action?'<div class="row">'+el+action+'</div>':el}</div>`
+}
+function categoryPicker(id,i){
+ const c=cat(id);
+ return `<div class="category full" data-cat-index="${i}"><div class="label"><label for="category-${i}">${i<0?'默认内衣细分子类目':'产品品类'}${req}</label><small>节点 ID　${esc(c.node||'未填')}　·　${c.alpha?'字母码':'文胸码'}</small></div>
+ <div class="catpick"><select id="category-${i}" data-cat-select>${cats.map(x=>opt(x.id,x.label,id)).join('')}</select>
+ <div class="search">${icon('search')}<input type="search" data-query aria-label="搜索产品品类" autocomplete="off" placeholder="中文 / 英文 / 节点 ID"><div class="results" hidden></div></div></div>
+ <div class="paths">${paths(c)}</div></div>`
+}
+function gallery(p){
+ const m=p.variationMode;
+ const used=m==='SIZE_ONLY'?[p.fixedColor]:m==='NONE'?[p.variants[0].color]:splitColors(p.quickColors);
+ const chips=p.folders.map(([cn,en,tint,n],j)=>{
+  const on=used.some(v=>matchColor(v,p.folders)?.[0]===cn);
+  return `<button type="button" class="color" data-do="color" data-val="${j}" aria-pressed="${on}" title="填入 ${esc(en)}"><i class="dot" style="background:${tint}"></i><b class="colorname">${esc(cn)}</b><span>${esc(en===cn?'':en+' · ')}${n} 图</span>${on?icon('check'):''}</button>`
+ }).join('');
+ return `<div class="library"><div class="row">${icon('pics')}<strong>${p.folders.length?'已识别 '+p.folders.length+' 色 · '+sumPics(p)+' 张图':p.direct?'直放图片 '+p.direct+' 张':'暂未匹配颜色图库'}</strong></div>
+ ${chips&&['COLOR_SIZE','COLOR_ONLY'].includes(m)?link('allColors','全部颜色填入变体','layers'):''}${link('scan','重扫','reset')}${p.folders.length?'<div class="colors">'+chips+'</div>':''}</div>`
+}
+function mismatch(p){
+ if(!p.folders.length)return '';
+ const cs=[...new Set(activeRows(p).map(v=>p.variationMode==='SIZE_ONLY'?p.fixedColor:v.color).filter(Boolean))];
+ const no=cs.filter(c=>!matchColor(c,p.folders));
+ return !no.length?cs.length?`<span class="row green small">${icon('yes')}已匹配 ${cs.length} 个颜色文件夹</span>`:'':
+ no.map(v=>{
+  const f=p.folders.find(c=>c[1][0].toLowerCase()===v[0].toLowerCase())||p.folders[0];
+  return `<span class="tip pending wrap">「${esc(v)}」没有对应的颜色文件夹 ${link('fixColor','改为 '+f[1],'',JSON.stringify([v,f[1]]))}</span>`
+ }).join('')
+}
+function variantEditor(p,i){
+ const mode=p.variationMode,multi=mode!=='NONE',color=mode!=='SIZE_ONLY',size=mode!=='COLOR_ONLY';
+ const pf=(k,l,opts)=>productField(p,i,k,l,opts);
+ const radios=Object.entries(variations).map(([k,l])=>`<label class="check"><input type="radio" name="variation-${i}" value="${k}" data-check="variation" ${k===mode?'checked':''}>${l}</label>`).join('');
+ const hdr=`<div class="spread wrap"><div class="variation">${radios}</div>${check('allExempt','整款免 UPC（GTIN 豁免）',p.gtinExempt)}</div>`;
+ const gen=multi?`<div class="varacts">${color?pf('quickColors','批量颜色（逗号分隔）',{ph:'直接点击上方颜色芯片'}):pf('fixedColor','固定颜色（产品详情与配图）',{required:true})}
+ ${size?pf('quickSizes','批量尺码',{ph:'34B, 34C, 36B'}):pf('fixedSize','固定尺码（产品详情）',{required:true})}
+ ${pf('quickPrice','统一美金价 ($)',{type:'number',ph:'22.99'})}${btn('generate','生成变体行','grid','pri')}${btn('addRow','加 1 行','add')}</div>`:'';
+ const rows=activeRows(p).map((v,j)=>{
+  const cell=(k,txt,placeholder='',extra='')=>`<input aria-label="第 ${j+1} 行${txt}" type="${k==='priceUsd'?'number" min="0" step="0.01':'text'}" data-row="${j}" data-col="${k}" id="p${i}-v${j}-${k}" value="${esc(v[k])}" title="${esc(v[k]||txt)}" placeholder="${esc(placeholder)}" ${extra}>`;
+  return `<tr>${color?'<td>'+cell('color','颜色','颜色','required')+'</td>':''}${size?'<td>'+cell('size','尺码','尺码','required')+'</td>':''}
+  <td>${cell('priceUsd','美金售价','22.99','required')}</td><td><div class="row tiptitle" data-long="${esc(v.variantTitle)}">${cell('variantTitle','变体标题',multi?'留空自动拼接颜色或尺码':'单品可留空')}<span class="count ${v.variantTitle.length>75?'bad':''}">${v.variantTitle.length}/75</span></div></td>
+  <td class="cen"><input type="checkbox" data-check="exempt" data-val="${j}" aria-label="第 ${j+1} 行免 UPC" ${v.gtinExempt?'checked':''}></td>
+  <td>${cell('barcode','UPC / EAN 条码',v.gtinExempt?'已豁免':'留空领店码池',v.gtinExempt?'disabled':'')}</td>
+  ${multi?'<td class="delete">'+(p.variants.length>1?tool('deleteRow','删除第 '+(j+1)+' 行','close',j):'')+'</td>':''}</tr>`
+ }).join('');
+ return `<div class="stack">${hdr}${gen}<div class="spread wrap"><div class="facts" data-match>${mismatch(p)}</div>${multi?link('fillTitles','按父标题填充变体标题','pen'):''}</div>
+ <div class="gridbox vgrid"><table class="vtable"><thead><tr>${color?'<th class="vcolor">颜色'+req+'</th>':''}${size?'<th class="narrow">尺码'+req+'</th>':''}
+ <th class="narrow">售价 ($)${req}</th><th>变体标题（≤75 字符）</th><th class="cen">免 UPC</th><th class="barcodecell">UPC / EAN 条码</th>${multi?'<th class="delete">删</th>':''}</tr></thead><tbody>${rows}</tbody></table></div></div>`
+}
+function section(p,i,n,body,note=''){
+ const [,label,sym]=steps[n-1];
+ return `<section tabindex="-1" class="block s${n}" id="sec-${i}-${n}" data-step="${n}">${blockHead(n,label,sym,note)}${body}</section>`
+}
+function product(p,i){
+ const pf=(...args)=>productField(p,i,...args);
+ const head=`<div class="producthead row ${p.open?'opened':''}"><input type="checkbox" aria-label="选择第 ${i+1} 款" data-check="selected" ${p.selected?'checked':''}>
+ <button class="row grow" data-do="toggle" aria-expanded="${p.open}"><span class="arrow">${icon('chevron')}</span><span class="flag">第 ${i+1} 款</span><span data-name class="code"></span><strong data-cn></strong><span class="muted" data-stats></span></button><button class="badge" data-do="firstIssue" data-state></button>
+ ${btn('duplicate','复制为新款','copy','sm ghost')}${products.length>1?tool('removeProduct','删除本款','trash'):''}</div>`;
+ if(!p.open)return `<article class="product sheet" data-p="${i}">${head}</article>`;
+ const nav=steps.map(([name],j)=>`<button class="step" data-do="jump" data-val="${j+1}" ${j===0?'aria-current="step"':''}><span class="stepnum">${j+1}</span>${name}<span data-indicator="${j+1}"></span></button>`).join('');
+ const one=section(p,i,1,`<div class="inputs cols3">
+ ${pf('styleNo','款号',{required:true,ph:'选择目录后自动填入'})}${pf('cnName','中文品名',{ph:'用于内部辨识'})}${pf('referenceAsin','竞品 ASIN（推荐）',{ph:'留空走预设类目'})}
+ ${categoryPicker(p.subCategoryId,i)}
+ ${pf('imageDir','本款独立图片目录',{ph:'留空按全局图库总目录匹配',wide:true,action:btn('path','选择路径','folder','','product')})}
+ <div class="full" data-gallery>${gallery(p)}</div></div>`,'填子体 ASIN 可继承竞品类目');
+ const two=section(p,i,2,`<div class="copyfields">
+ ${pf('enTitle',skin===2?'英文商品名称':'商品名称（英文）',{required:true,ph:'输入英文商品名称，不超过 75 字符'})}
+ ${pf('enHighlights','商品亮点',{ph:'用逗号分隔英文特性短语'})}
+ ${pf('enDescription','产品描述',{required:true,type:'textarea',ph:'输入英文产品描述'})}
+ <div class="bullets"><h4>五点描述 <span class="note">　至少填第 1 条，每条不超过 500 字符</span></h4>
+ ${[1,2,3,4,5].map(n=>pf('enBullet'+n,'要点 '+n,{required:n===1,bullet:true,ph:'英文卖点 '+n,type:skin===3||skin===2?'textarea':''})).join('')}</div>
+ ${pf('enSearchTerms','后台搜索词',{ph:'用空格分隔英文关键词'})}</div>`,'原样直填 · 不自动改写');
+ const three=section(p,i,3,`<div class="inputs cols4">${fields.map(([k,l,list])=>{
+  const optional=k==='riseStyle'&&!cat(p.subCategoryId).alpha;
+  return pf(k,l+(k==='riseStyle'?(optional?'（选填）':'（内裤必填）'):''),{list,ph:optional?'文胸可留空':list?'选择或输入'+l:'1 或 3 Count',required:!optional})
+ }).join('')}</div>`,'型号名称、部门、目标性别、年龄、保养说明由软件自动填');
+ const four=section(p,i,4,'<div class="inputs cols4">'+packs.map(([k,l])=>pf(k,l,{type:'number',required:true,ph:'大于 0',extra:'inputmode="decimal"'})).join('')+'</div>','商品包装尺寸与重量');
+ const five=section(p,i,5,variantEditor(p,i),activeRows(p).length+' 行');
+ return `<article class="product sheet ${p.selected?'':'off'}" data-p="${i}">${head}<div class="productbody">
+ <aside class="steprail"><nav class="steps" aria-label="第 ${i+1} 款填款步骤"><div class="steptitle">填款步骤</div>${nav}</nav></aside>
+ <div class="contents"><div class="issues" data-errors></div>${one+two+three+four+five}<div class="spread productfoot"><span>第 ${i+1} 款 · 录入区域结束</span>${link('toggle','收起本款','up')}</div></div>
+ ${skin===4?'<aside class="monitor"><div class="sidecheck"></div></aside>':''}</div></article>`
+}
+function toolBar(){
+ return `<div class="sheet bar"><div class="row wrap gap">
+ <div class="modes" role="group" aria-label="工厂导表与配图体检"><button data-do="mode" data-val="builder" aria-pressed="${mode==='builder'}">${icon('pen')}在线填款录入</button><button data-do="mode" data-val="excel" aria-pressed="${mode==='excel'}">${icon('table')}导入 Excel / 已入库货盘 (${inventory.length})</button></div>
+ <div class="globaldir"><select id="scope" aria-label="配图店铺与图库模式">${opt('ALL','全部店铺独立套图',scope)}${stores.map(s=>opt(s.id,'仅 '+s.storeName,scope)).join('')}${opt('CUSTOM','自定义外部图库目录',scope)}</select>
+ <input id="rootDir" aria-label="全局图库目录" value="${esc(rootDir)}" placeholder="配图店铺与图库目录">${tool('path','选择图库路径','folder','root')}${btn('scanAll','重扫全部','reset','sm')}</div></div>
+ ${mode==='builder'?`<div class="spread tools"><div class="row wrap">${btn('addProduct','新增产品','add','soft')}${link('allOpen',products.some(p=>p.open)?'全部收起':'全部展开',products.some(p=>p.open)?'up':'chevron')}
+ ${btn('clear','清空草稿','','sm ghost')}<span class="sep"></span><label class="check"><input type="checkbox" data-check="selectAll"><span id="selectedCount"></span></label><button class="tapped" data-do="onlyReady"></button></div>
+ <div class="row wrap">${btn('export','下载 Excel','download','sm')}${check('backup','入库时备份 .xlsx',backup)}${btn('import','生成表格并导入货盘','box','pri')}</div></div>`:''}</div>`
+}
+function productPage(){
+ return `<div class="stack">${toolBar()}${mode==='builder'?products.map(product).join(''):excelPage()}</div>`
+}
+function syncTotals(){
+ const all=$('[data-check="selectAll"]');if(!all)return;
+ const n=products.filter(p=>p.selected).length;
+ all.checked=n===products.length;all.indeterminate=n>0&&n<products.length;
+ $('#selectedCount').textContent='已选 '+n+' / '+products.length+' 款';
+ $('[data-do="onlyReady"]').textContent='只选已填完 ('+products.filter(p=>!issues(p).length).length+')'
+}
+function syncProduct(i){
+ const p=products[i],box=$('[data-p="'+i+'"]');if(!box)return;
+ const problems=issues(p),n=problems.length;
+ $('[data-name]',box).textContent=p.styleNo||'待填款号';$('[data-cn]',box).textContent=p.cnName;
+ $('[data-stats]',box).textContent=variantsCount(p)+' 色 · '+activeRows(p).length+' 行';
+ const state=$('[data-state]',box);
+ state.className='badge '+(n?'pending':'ok');state.innerHTML=icon(n?'info':'yes')+(n?'待处理 '+n+' 项':'已填完');
+ box.classList.toggle('off',!p.selected);if(!p.open)return;
+ $$('[data-indicator]',box).forEach(b=>{
+  const count=problems.filter(x=>x.step==b.dataset.indicator).length;
+  b.className=count?'pending':'stepok';b.innerHTML=count?count:icon('check');b.title=count?count+' 项待处理':'已就绪'
+ });
+ const bar=$('[data-errors]',box);
+ bar.innerHTML=n?'定位：'+problems.slice(0,8).map(x=>`<button class="badge pending ${x.error?'bad':''}" data-do="locate" data-val="${x.key}">${esc(x.label)}</button>`).join('')+(n>8?'等 '+n+' 项':''):'';
+ $$('.empty,[aria-invalid=true]',box).forEach(el=>{el.classList.remove('empty');el.removeAttribute('aria-invalid')});
+ for(const issue of problems){
+  const el=$('#p'+i+'-'+issue.key,box);if(el){if(issue.error)el.setAttribute('aria-invalid','true');else el.classList.add('empty')}
+ }
+ $$('[data-count]',box).forEach(el=>{
+  const k=el.dataset.count,len=measure(k,p[k]),over=len-limits[k];
+  el.classList.toggle('bad',over>0);el.textContent=len+' / '+limits[k]+(k==='enSearchTerms'?' 字节':'')+(over>0&&k==='enTitle'?' · 超出 '+over+' 字符':'');
+ });
+ const mon=$('.monitor .sidecheck',box);
+ if(mon){
+  const count=5-new Set(problems.map(v=>v.step)).size;
+  const prices=activeRows(p).map(v=>Number(v.priceUsd)).filter(Boolean);
+  mon.innerHTML=`<h3>本款校验</h3><div class="kv">${record('完成步骤',count+' / 5')}</div><div class="meter"><span style="width:${count*20}%"></span></div><div class="kv">
+  ${record('款号',p.styleNo||'未填')}${record('商品名称',p.enTitle.length+' / 75')}${record('本款图库',sumPics(p)+' 张')}${record('子体',activeRows(p).length+' 行')}${record('免 UPC',activeRows(p).filter(v=>v.gtinExempt).length+' 行')}
+  ${record('最低售价',prices.length?'$'+Math.min(...prices).toFixed(2):'—')}</div><hr>${n?link('firstIssue','定位待处理项','right'):badge('必填项就绪','ok','yes')}`
+ }
+}
+// Excel 分支和其余工作页：仅使用预览货盘，绝不访问业务服务
+function excelPage(){
+ const list=inventory.map((p,i)=>`<tr><td><b>${esc(p.styleNo)}</b><br>${esc(p.cnName)}</td><td>${esc(cat(p.subCategoryId).label)}<br>${esc(p.referenceAsin||'预设类目')}</td><td>${esc(p.fabric)}</td><td>${variantsCount(p)} 色 / ${activeRows(p).length} 行</td><td>$${esc(p.variants[0].priceUsd)}</td><td>${esc(p.imageDir||'全局目录')}<br>${badge('配图 '+sumPics(p)+' 张','neutral')}</td><td>${new Set(tasks.filter(t=>t.p.styleNo===p.styleNo).map(t=>t.shop.id)).size}</td><td>${link('loadProduct','编辑','pen',i)}</td></tr>`).join('');
+ return `<div class="sheet pad stack">
+ <h3>1　准备标准表格与默认品类</h3><div class="spread wrap"><p>标准样表共 36 列，22 列带必填标记。未填细分品类时采用下方类目。</p>${btn('sampleFile','下载 36 列样表','download')}</div>
+ ${categoryPicker(defaultCat,-1)}
+ <div class="spread wrap"><h3>2　导入表格或产品目录</h3>${link('tab','新增 / 管理品类','grid',5)}</div>
+ <div class="inputs">
+ <div class="field"><label for="excelFile">工厂 Excel 总表（.xlsx / .csv / .tsv）</label><div class="row wrap"><input type="file" id="excelFile" accept=".xlsx,.csv,.tsv">${btn('readExcel','解析并匹配图片','table','pri')}</div></div>
+ <div class="field"><label for="productDir">产品目录（表格与颜色图片放在一起）</label><div class="row wrap"><input id="productDir" value="${esc(productDir)}">${tool('path','选择产品目录','folder','dir')}${btn('readDir','导入产品目录','folder')}</div></div></div>
+ <div class="spread wrap"><h3>3　核对已导入工厂源货盘（${inventory.length} 款）</h3>${btn('tab','下一步：生成英文文案与选店下发','send','pri',2)}</div>
+ ${list?`<div class="gridbox"><table><thead><tr><th>款号 / 中文品名</th><th>品类 / 竞品 ASIN</th><th>面料成分</th><th>颜色 / 子体</th><th>美金价</th><th>独立目录与配图</th><th>已裂变店数</th><th>操作</th></tr></thead><tbody>${list}</tbody></table></div>`:'<p class="blank">当前预览货盘为空。可以从「在线填款录入」导入 BR-2602，或试用标准样表。</p>'}</div>`
+}
+function fissionPage(){
+ return pageHead(tabs[2][1],'预览选款、选店与审阅流程。不调用模型、风控服务或紫鸟。',btn('page','返回在线填款','pen','',1))+`<div class="stack">
+ <div class="inputs"><section class="sheet pad checklist"><div class="spread wrap"><h3>1　源款号</h3>${link('pickAll','全选','','style')}${link('pickAll','清空','','clear')}</div>
+ ${inventory.map((p,i)=>`<div class="line">${check('styleTask',p.styleNo+' · '+p.cnName,selectedStyles.has(p.styleNo),i)}<span class="end note">${activeRows(p).length} 行</span></div>`).join('')||'<p>请先从第 ② 页将勾选产品导入预览货盘。</p>'}</section>
+ <section class="sheet pad checklist"><div class="spread wrap"><h3>2　目标紫鸟店铺</h3>${link('pickAll','同步配图店铺','','scope')}${link('pickAll','全选','','shop')}</div>
+ ${stores.map(s=>`<div class="spread line wrap">${check('shopTask',s.storeName,selectedStores.has(s.id),s.id)}${shopState(s)}</div>`).join('')||'<p>请先添加店铺。</p>'}</section></div>
+ <section class="sheet pad"><div class="heading"><h3>各店裂变任务 · ${selectedStyles.size} 款 × ${selectedStores.size} 家</h3><div class="row wrap">${btn('draft','生成预览草稿','layers','pri')}${btn('stage','预览下发队列','send')}</div></div>
+ ${tasks.length?`<div class="gridbox"><table><thead><tr><th>店铺</th><th>任务号 / 原款号</th><th>异构父 SKU</th><th>尺码控件</th><th>英文标题</th><th>子体 / 售价 / 配图</th><th>三合一风控</th><th>队列状态</th><th>操作</th></tr></thead><tbody>${tasks.map((t,i)=>`<tr><td>${esc(t.shop.storeName)}</td><td>#${i+1} / ${esc(t.p.styleNo)}</td><td>${esc(t.sku)}</td><td>${cat(t.p.subCategoryId).alpha?'字母码':'文胸码'}</td><td>${esc(t.p.enTitle)}</td><td>${activeRows(t.p).length} 行 / $${esc(t.p.variants[0].priceUsd)} / ${sumPics(t.p)} 图</td><td>未执行</td><td>${t.staged?'模拟待建档':'草稿'}</td><td>${link('review','审阅','pen',i)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="blank">勾选源款和目标店铺后生成草稿，英文文案沿用录入值。</p>'}</section></div>`
+}
+function queuePage(){
+ return pageHead(tabs[3][1],'第一棒建变体矩阵，第二棒由 Image Manager 按颜色配图。离线预览不下发任务。',btn('tab','管理任务草稿','layers','',2))+
+ `<div class="stack"><div class="inputs cols3">${stores.map(s=>`<section class="sheet pad stack"><h3>${esc(s.storeName)}</h3><div class="kv">${record('模拟待建档',tasks.filter(t=>t.staged&&t.shop.id===s.id).length)}${record('已建档待配图','—')}${record('已上架完结','—')}</div>${link('copyPath','复制紫鸟绑定目录','copy',s.id)}</section>`).join('')}</div><section class="sheet pad stack"><h3>任务错误原因与跨电脑 / 网络环境诊断</h3><div class="gridbox"><table><thead><tr><th>店铺</th><th>任务号 / 原款号</th><th>错误分类</th><th>具体原因与排查建议</th><th>电脑与网络环境</th><th>耗时 / 时间</th></tr></thead></table></div><p class="blank">离线预览未连接插件，没有真实执行回执。</p></section></div>`
+}
+function setting(key,label,type='text'){
+ return `<div class="field"><label for="cfg-${key}">${label}</label><input type="${type}" id="cfg-${key}" data-setting="${key}" value="${esc(settings[key])}"></div>`
+}
+function lookupPage(){
+ const cfg=[['provider','OpenAI 兼容接口 Base URL'],['model','模型名称'],['min','款间最小随机休息秒数','number'],['max','款间最大随机休息秒数','number'],['wait','建档后进入 Image Manager 最小缓冲秒数','number'],['path','紫鸟各店铺本地主目录']];
+ return pageHead(tabs[4][1],'反查仅覆盖预览任务，不读取正式配置。')+`<div class="stack"><section class="sheet pad stack"><h3>全店铺异构 SKU ↔ 工厂原款号</h3><div class="row"><input id="skuQuery" placeholder="输入 Seller SKU / ASIN / 工厂款号" value="${esc(skuQuery)}">${btn('lookup','查询','search','pri')}</div>
+ <div class="gridbox"><table><thead><tr><th>店铺</th><th>亚马逊 Seller SKU</th><th>状态</th><th>ASIN</th><th>工厂原款号</th><th>颜色 / 尺码</th><th>美金价 / UPC</th></tr></thead><tbody>${tasks.filter(t=>[t.sku,t.p.styleNo].join(' ').toLowerCase().includes(skuQuery.toLowerCase())).map(t=>`<tr><td>${esc(t.shop.storeName)}</td><td>${esc(t.sku)}</td><td>${t.staged?'模拟待建档':'草稿'}</td><td>未建档</td><td>${esc(t.p.styleNo)}</td><td>${variantsCount(t.p)} 色 · ${activeRows(t.p).length} 行</td><td>$${esc(t.p.variants[0].priceUsd)} · ${t.p.gtinExempt?'免码':'按子体'}</td></tr>`).join('')}</tbody></table></div>${tasks.length?'':'<p class="blank">尚无预览草稿。</p>'}</section>
+ <section class="sheet pad stack"><h3>纯文本大模型与拟人节奏配置</h3><div class="facts">快捷预设 ${['DeepSeek','通义千问','OpenAI'].map((x,i)=>btn('provider',x,'','sm',i)).join('')}</div><div class="inputs">${cfg.map(x=>setting(...x)).join('')}<div class="field"><label>API Key（正式版本地加密落盘）</label><input type="password" disabled placeholder="预览不收集密钥"></div></div></section></div>`
+}
+function catList(q){
+ return cats.filter(c=>matches(c,q)).map(c=>`<div><div class="spread wrap"><strong>${esc(c.label)}</strong>${badge(c.alpha?'字母码':'文胸码')}${link('useCat','设为导表默认','check',c.id)}</div><div class="note">节点 ID　${esc(c.node||'未填')} ${c.exotic?'· 受限节点':''}</div>${paths(c)}</div>`).join('')||'<p>无匹配品类</p>'
+}
+function catsPage(){
+ return pageHead(tabs[5][1],'预设同步自美国站内衣类目配置。新增品类仅在这次预览内生效。')+`<div class="inputs"><section class="sheet pad stack"><h3>新增 / 采集产品品类</h3>
+ <div class="field"><label>竞争对手 ASIN</label><textarea rows="2" disabled placeholder="普通浏览器批量采集需在正式版使用"></textarea></div>
+ <div class="inputs">${['中文品名','英文品名','完整英文类目路径（用 › 或 > 分隔）','完整中文类目路径','节点 ID / Browse Node ID'].map((x,i)=>`<div class="field ${i===2||i===3?'full':''}"><label for="cat-${i}">${x}${i<3?req:''}</label><input id="cat-${i}"></div>`).join('')}
+ <div class="field"><label for="cat-size">尺码制式</label><select id="cat-size"><option>字母码</option><option>文胸码</option></select></div></div>
+ <label class="check"><input type="checkbox" id="exotic">属于成人情趣受限节点</label>${btn('saveCat','保存至预览','save','pri')}</section>
+ <section class="sheet pad stack"><h3>全部类目节点（${cats.length}）</h3><input id="catSearch" type="search" aria-label="类目节点搜索" placeholder="搜索中文名 / 英文名 / 类目路径 / 节点 ID"><div id="catList" class="auxrows">${catList('')}</div></section></div>`
+}
+function matches(c,q){return [c.label,c.node,...c.zh,...c.en].join(' ').toLowerCase().includes(q.toLowerCase().trim())}
+// 单表 xlsx：内联字符串保留条码前导零；只用浏览器原生 Blob、文本编码与 ZIP 存储格式
+const utf8=new TextEncoder(),decoder=new TextDecoder();
+function zip(entries){
+ const files=[],index=[];let offset=0;
+ const u16=v=>[v&255,v>>>8&255],u32=v=>[...u16(v),...u16(v>>>16)];
+ for(const [path,xml] of Object.entries(entries)){
+  const name=utf8.encode(path),bytes=utf8.encode(xml);let crc=-1;
+  for(const b of bytes){crc^=b;for(let i=0;i<8;i++)crc=crc>>>1^((crc&1)?0xedb88320:0)}
+  const fields=[20,0,0,0,0,0,0,0,33,0,...u32(~crc),...u32(bytes.length),...u32(bytes.length),...u16(name.length),0,0];
+  const head=Uint8Array.from([80,75,3,4,...fields,...name]);
+  files.push(head,bytes);index.push(Uint8Array.from([80,75,1,2,20,0,...fields,...Array(10).fill(0),...u32(offset),...name]));
+  offset+=head.length+bytes.length
+ }
+ const end=Uint8Array.from([80,75,5,6,0,0,0,0,...u16(index.length),...u16(index.length),...u32(index.reduce((n,a)=>n+a.length,0)),...u32(offset),0,0]);
+ return new Blob([...files,...index,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function exportFile(items,title='在线填款'){
+ const matrix=[factoryHeaders];
+ for(const p of items)for(const v of activeRows(p)){
+  matrix.push([p.styleNo,p.cnName,cat(p.subCategoryId).label,p.referenceAsin,p.variationMode,p.variationMode==='SIZE_ONLY'?p.fixedColor:v.color,
+   p.variationMode==='COLOR_ONLY'?p.fixedSize:v.size,v.priceUsd,v.variantTitle,v.gtinExempt?'是':'否',v.barcode,...fields.map(([k])=>p[k]),...packs.map(([k])=>p[k]),
+   p.enTitle,p.enHighlights,...[1,2,3,4,5].map(n=>p['enBullet'+n]),p.enDescription,p.enSearchTerms,p.imageDir])
+ }
+ const ns='http://schemas.openxmlformats.org/',ss=ns+'spreadsheetml/2006/main',rels=ns+'officeDocument/2006/relationships';
+ const rel=(type,target)=>`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${rels}/${type}" Target="${target}"/></Relationships>`;
+ const rows=matrix.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>`<c r="${j>=26?'A':''}${String.fromCharCode(65+j%26)}${i+1}" t="inlineStr"><is><t xml:space="preserve">${esc(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'')}</t></is></c>`).join('')}</row>`).join('');
+ const blob=zip({
+ '[Content_Types].xml':`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
+ '_rels/.rels':rel('officeDocument','xl/workbook.xml'),
+ 'xl/workbook.xml':`<workbook xmlns="${ss}" xmlns:r="${rels}"><sheets><sheet name="工厂内衣参数样表" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+ 'xl/_rels/workbook.xml.rels':rel('worksheet','worksheets/sheet1.xml'),
+ 'xl/worksheets/sheet1.xml':`<worksheet xmlns="${ss}"><cols><col min="1" max="36" width="23" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`
+ });
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title+'-预览.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function readXlsx(file){
+ const view=new DataView(await file.arrayBuffer()),u=i=>view.getUint16(i,true),l=i=>view.getUint32(i,true);
+ let end=view.byteLength-22;while(end>0&&l(end)!==0x06054b50)end--;
+ if(!end)throw Error('无法识别工作簿。');
+ const docs={};
+ for(let i=l(end+16);i<end&&l(i)===0x02014b50;){
+  const name=decoder.decode(new Uint8Array(view.buffer,i+46,u(i+28)));
+  if(['xl/sharedStrings.xml','xl/worksheets/sheet1.xml'].includes(name)){
+   if(l(i+24)>16000000)throw Error('预览只读取 16 MB 以内的工作表。');
+   const local=l(i+42),start=local+30+u(local+26)+u(local+28);
+   let part=file.slice(start,start+l(i+20)).stream();
+   if(u(i+10)===8)part=part.pipeThrough(new DecompressionStream('deflate-raw'));
+   let total=0,chunks=[];const reader=part.getReader();
+   while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>16000000){reader.cancel();throw Error('工作表超出预览容量。')}chunks.push(value)}
+   const xml=await new Blob(chunks).text();if(/<!DOCTYPE/i.test(xml))throw Error('请使用标准样表。');
+   docs[name]=new DOMParser().parseFromString(xml,'application/xml')
+  }
+  i+=46+u(i+28)+u(i+30)+u(i+32)
+ }
+ const shared=docs['xl/sharedStrings.xml'],sheet=docs['xl/worksheets/sheet1.xml'];
+ if(!sheet)throw Error('未找到第一个工作表。');
+ const ss=shared?$$('si',shared).map(x=>x.textContent):[];
+ return $$('row',sheet).map(row=>{
+  const vals=[];
+  for(const cell of $$('c',row)){
+   const col=(cell.getAttribute('r')||'').replace(/\d/g,'');
+   const j=[...col].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1;
+   const text=$('v',cell)?.textContent??cell.textContent;
+   if(j>=0&&j<120)vals[j]=cell.getAttribute('t')==='s'?ss[+text]:text
+  }
+  return vals
+ })
+}
+function csvRows(txt,sep){
+ const out=[];let row=[],quoted=false,v='';
+ for(let i=0;i<txt.length;i++){
+  const ch=txt[i];
+  if(ch==='"'){if(quoted&&txt[i+1]==='"'){v+='"';i++}else quoted=!quoted}
+  else if(!quoted&&(ch===sep||ch==='\n')){row.push(v.trim());v='';if(ch==='\n'){out.push(row);row=[]}}
+  else v+=ch
+ }
+ if(row.length||v)out.push([...row,v.trim()]);return out
+}
+async function importSheet(file){
+ if(!file)return toast('请选择表格文件。');
+ if(file.size>16000000)return toast('离线预览支持 16 MB 以内的表格。');
+ try{
+  const rows=/\.xlsx$/i.test(file.name)?await readXlsx(file):csvRows(await file.text(),/\.tsv$/i.test(file.name)?'\t':',');
+  const clean=s=>String(s||'').replace(/[*＊\s]/g,'').replace(/[(（].*$/,'');
+  const first=rows.shift()?.map(clean)||[],cols=factoryHeaders.map(h=>first.indexOf(clean(h)));
+  if(cols[0]<0)throw Error('请使用标准样表，首行应包含「款号」列。');
+  const map=new Map();let last='';
+  for(const row of rows){
+   const r=cols.map(j=>row[j]||'');
+   const no=r[0]||last;if(!no||!r.some(Boolean))continue;
+   last=no;
+   if(!map.has(no)){
+    const p=emptyProd();p.styleNo=no;p.cnName=r[1];p.referenceAsin=r[3];
+    p.subCategoryId=(r[2]&&cats.find(c=>matches(c,r[2])||c.id===r[2])?.id)||defaultCat;
+    p.variationMode=Object.keys(variations).find(k=>r[4]===k||r[4]===variations[k])||'COLOR_SIZE';
+    p.fixedColor=r[5];p.fixedSize=r[6]||'均码';p.quickPrice=r[7];p.variants=[];
+    [...fields,...packs].forEach(([k],j)=>p[k]=r[11+j]||p[k]);p.enTitle=r[26];p.enHighlights=r[27];
+    for(let j=1;j<=5;j++)p['enBullet'+j]=r[27+j];
+    p.enDescription=r[33];p.enSearchTerms=r[34];p.imageDir=r[35]||rootDir+'\\'+no;scanSample(p);map.set(no,p)
+   }
+   const p=map.get(no);const v={...newVar(p,r[5],r[6],r[7]),variantTitle:r[8],gtinExempt:!/^(否|no|false|0)$/i.test(r[9]),barcode:r[10]};
+   p.variants.push(v);if(!v.gtinExempt)p.gtinExempt=false
+  }
+  if(!map.size)throw Error('没有识别到产品行。');
+  for(const p of map.values()){p.quickColors=[...new Set(p.variants.map(v=>v.color))].join(', ');p.quickSizes=[...new Set(p.variants.map(v=>v.size))].join(', ')}
+  stageInventory([...map.values()])
+ }catch(e){toast('未导入：'+e.message)}
+}
+function stageInventory(items){
+ for(const p of items){
+  const at=inventory.findIndex(x=>x.styleNo===p.styleNo);
+  if(at<0)inventory.push(clone(p));else inventory[at]=clone(p)
+ }
+ selectedStyles=new Set(items.map(p=>p.styleNo));selectedStores=new Set(stores.filter(s=>!store(scope)||s.id==scope).map(s=>s.id));
+ page=1;mode='excel';render(true);toast('已导入预览货盘 '+items.length+' 款，仅本页有效。')
+}
+function render(top=false){
+ document.documentElement.dataset.skin=skin;compare();
+ $('#shell').innerHTML=navigation()+'<main class="frame" id="main">'+[shopPage,productPage,fissionPage,queuePage,lookupPage,catsPage][page]()+'</main>';
+ if(page===0){
+  $('.pool').addEventListener('toggle',e=>{poolOpen=e.currentTarget.open});
+  dirtyStore()
+ }
+ if(page===1&&mode==='builder'){products.forEach((_,i)=>syncProduct(i));syncTotals()}
+ if(top)window.scrollTo(0,0);
+ spy()
+}
+const dockHeight=()=>$('#switcher').offsetHeight;
+new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',dockHeight()+'px')).observe($('#switcher'));
+function spy(){
+ if(skin===5)document.documentElement.style.setProperty('--extra',Math.max(0,$('#profile').getBoundingClientRect().bottom-dockHeight())+'px');
+ if(page!==1||mode!=='builder')return;
+ for(const box of $$('.product')){
+  const sections=$$('[data-step]',box);if(!sections.length)continue;
+  let current=1;
+  for(const el of sections)if(el.getBoundingClientRect().top<=dockHeight()+78)current=+el.dataset.step;
+  if(skin===2&&innerWidth>=1260&&current===2&&box.dataset.preferred==='1')current=1;
+  if(box.dataset.preferred==='5'&&sections[4].getBoundingClientRect().top<innerHeight-120&&scrollY+innerHeight>=document.documentElement.scrollHeight-2)current=5;
+  for(const b of $$('.step',box)){
+   if(+b.dataset.val===current)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')
+  }
+ }
+}
+addEventListener('resize',spy);
+let pendingScroll=false;
+addEventListener('scroll',()=>{if(!pendingScroll){pendingScroll=true;requestAnimationFrame(()=>{pendingScroll=false;spy()})}},{passive:true});
+function setSkin(n){
+ if(n===skin)return;
+ const focused=document.activeElement;
+ let anchor=null,offset=0;
+ if(scrollY>110){
+  const candidates=page===0?$$('.editor .block,.pool[open]'):$$('[data-step]');
+  const visible=candidates.filter(el=>el.getBoundingClientRect().bottom>dockHeight()+32&&el.getBoundingClientRect().top<innerHeight);
+  const el=visible.find(el=>el.contains(focused))||visible.find(el=>el.dataset.step&&el.dataset.step===$('.step[aria-current="step"]',el.closest('.product'))?.dataset.val)||visible[0];
+  if(el){
+   anchor=el.id?'#'+el.id:el.matches('.pool')?'.pool':'.editor .block:nth-child('+([ ...el.parentElement.children ].indexOf(el)+1)+')';
+   offset=el.getBoundingClientRect().top
+  }
+ }
+ const id=focused?.id,start=focused?.selectionStart,end=focused?.selectionEnd;
+ skin=n;render();
+ if(anchor&&$(anchor)){const el=$(anchor);if(el.dataset.step)el.closest('.product').dataset.preferred=el.dataset.step;window.scrollBy(0,el.getBoundingClientRect().top-Math.max(offset,dockHeight()-el.offsetHeight+120))}
+ if(id&&document.getElementById(id)){
+  const el=document.getElementById(id);el.focus({preventScroll:true});if(start!=null)el.setSelectionRange(start,end)
+ }
+ spy()
+}
+function jumpTo(i,idx){
+ const sec=$('#sec-'+i+'-'+idx);if(!sec)return;
+ sec.closest('.product').dataset.preferred=idx;sec.focus({preventScroll:true});sec.scrollIntoView({block:'start'});spy()
+}
+function locate(i,k){
+ if(!products[i].open){products[i].open=true;render()}
+ const el=document.getElementById('p'+i+'-'+k);
+ if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}
+}
+function chooseStore(id){
+ if(!edits.has(id))edits.set(id,id?clone(store(id)):newStore());
+ edit=edits.get(id);render();
+ if($('.editor').getBoundingClientRect().top<dockHeight()||$('.editor').getBoundingClientRect().top>innerHeight-200)$('.editor').scrollIntoView();
+ if(!id)$('#s-storeName').focus({preventScroll:true})
+}
+function dirtyStore(){
+ const name=$('.editname');if(!name)return;
+ const s=store(edit.id),dirty=JSON.stringify(edit)!==JSON.stringify(s||newStore());
+ name.classList.toggle('dirty',dirty);name.textContent=(s?.storeName||'新建紫鸟店铺')+(dirty?' · 未保存':'');
+ const locked=!!edit.merchantNameHint.trim(),l=$('#lock');
+ l.className='row gap5 '+(locked?'green':'gold');l.innerHTML=icon(locked?'shield':'shieldOff')+(locked?'已设置防串店校验词':'建议补充防串店校验词');
+ if($('#shopwatch'))$('#shopwatch').innerHTML=shopWatch()
+}
+function skuSample(mask,i=1){
+ const date=new Date(),d=n=>String(n).padStart(2,'0');
+ const tokens={RAND4:['K6JR','ZQ87','LC32'][(i-1)%3],HASH6:['7NA29C','4FM38K','9HY52B'][(i-1)%3],CHAR2:'US',DATE_MMDD:d(date.getMonth()+1)+d(date.getDate()),YEAR:date.getFullYear(),SEQ3:String(i).padStart(3,'0'),IDX2:d(i)};
+ return (mask||'UW_{HASH6}_{IDX2}').replace(/\{([A-Z0-9_]+)\}/g,(m,k)=>tokens[k]||m)
+}
+function saveStore(){
+ const fail=(k,msg,red=true)=>{const el=$('#s-'+k);el.focus();el.setAttribute('aria-invalid',String(red));toast(msg)};
+ edit.storeName=edit.storeName.trim();
+ if(!edit.storeName)return fail('storeName','请填写店铺显示名称。',false);
+ if(stores.some(s=>s.id!==edit.id&&s.storeName===edit.storeName))return fail('storeName','该店铺已存在。');
+ if(edit.brandMode!=='GENERIC_EXEMPT'&&!edit.brandName.trim())return fail('brandName','请填写备案品牌英文名。',false);
+ for(const k of ['handlingTime','stockMin','stockMax'])if(!Number.isInteger(+edit[k])||+edit[k]<1||k==='handlingTime'&&+edit[k]>30)return fail(k,k==='handlingTime'?'备货期为 1 至 30 天。':'库存须为正整数。',!!edit[k]);
+ if(+edit.stockMax<+edit.stockMin)return fail('stockMax','库存上限不能小于下限。');
+ if(!edit.skuMask.trim())edit.skuMask='UW'+(edit.id||nextID)+'_{HASH6}_{IDX2}';
+ if(edit.id){
+  const prev=store(edit.id);
+  if(scope==edit.id&&prev.storeName!==edit.storeName)updateRoot(picsRoot(edit));
+  Object.assign(prev,edit)
+ }else{
+  edits.delete(0);edit.id=nextID++;stores.push(clone(edit));edits.set(edit.id,edit)
+ }
+ render();toast('预览档案已保存 · '+edit.storeName)
+}
+function updateRoot(newPath){
+ const old=rootDir;rootDir=newPath;
+ for(const p of products){
+  if(p.imageDir&&old&&p.imageDir.startsWith(old+'\\'))p.imageDir=newPath+p.imageDir.slice(old.length);
+  else if(store(scope)&&p.imageDir.startsWith(zRoot+'\\'))p.imageDir=newPath+'\\'+p.styleNo;
+  scanSample(p)
+ }
+ productDir=rootDir+'\\BR-2602'
+}
+function scanSample(p){
+ const dir=(p.imageDir||p.styleNo).replace(/[\\/]+$/,'');
+ if(p.chosenDir&&dir===p.chosenDir){p.folders=clone(p.chosenColors);p.direct=p.chosenDirect;return}
+ p.folders=/(^|[\\/])BR-2602$/i.test(dir)?clone(sampleColors):[];p.direct=0
+}
+function pickPath(kind,i){
+ const p=products[i],base=kind==='root'?rootDir:kind==='dir'?productDir:p.imageDir;
+ const examples=kind==='root'?[zRoot,...stores.map(picsRoot)]:[...new Set([rootDir+'\\BR-2602',...stores.map(s=>picsRoot(s)+'\\BR-2602')])];
+ const choose=kind==='root'?'图库总目录':kind==='dir'?'表格与图片目录':'本款图片目录';
+ dialog('选择'+choose,`<p>点选示例或粘贴路径。离线页面不能按绝对路径读取硬盘，BR-2602 使用内置五色图库。</p>
+ <div class="pathlist">${examples.map(x=>`<button class="row" data-do="pathExample" data-val="${esc(x)}">${icon('folder')}${esc(x)}</button>`).join('')}</div>
+ <input aria-label="目录路径" id="pathValue" value="${esc(base)}" placeholder="粘贴文件夹路径">
+ ${kind==='root'?'':`<div class="field"><label for="dirFiles">或选择本机文件夹（仅在浏览器内处理）</label><input type="file" webkitdirectory multiple id="dirFiles"></div>`}`,'使用此目录',()=>{
+  const path=$('#pathValue').value.trim().replace(/[\\/]+$/,'');
+  const files=Array.from($('#dirFiles')?.files||[]);
+  if(!path&&!files.length){$('#pathValue').focus();return}
+  pop.close();
+  if(kind==='root'){
+   scope=stores.find(s=>picsRoot(s)===path)?.id.toString()||(path===zRoot?'ALL':'CUSTOM');updateRoot(path)
+  }else if(kind==='dir'){
+   productDir=path;
+   if(files.length){const f=files.find(v=>/\.(xlsx|csv|tsv)$/i.test(v.name));if(!f)return toast('本目录没有找到 Excel 表格。');return importSheet(f)}
+  }else{
+   p.imageDir=files.length?files[0].webkitRelativePath.split('/')[0]:path;
+   p.styleNo=p.imageDir.split(/[\\/]/).pop();
+   if(files.length){
+    const groups=new Map();p.chosenDirect=0;
+    for(const f of files){
+     if(!/\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name))continue;
+     const seg=f.webkitRelativePath.split('/');
+     if(seg.length<3){p.chosenDirect++;continue}
+     groups.set(seg[1],(groups.get(seg[1])||0)+1)
+    }
+    p.chosenColors=[...groups].map(([n,count])=>[...(matchColor(n)||[n,n,'#8495AD']),count]);p.chosenDir=p.imageDir
+   }
+   scanSample(p)
+  }
+  render()
+ })
+}
+function validateSelected(){
+ const sel=products.filter(p=>p.selected);
+ if(!sel.length)return toast('请先勾选至少一款产品。');
+ for(const p of sel){
+  const missing=issues(p);
+  if(missing.length){locate(products.indexOf(p),missing[0].key);toast((p.styleNo||'新款')+' · 请检查'+missing[0].label);return}
+ }
+ return sel
+}
+function updateColor(p,f){
+ const name=f[1];
+ if(p.variationMode==='SIZE_ONLY')p.fixedColor=name;
+ else if(p.variationMode==='NONE')p.variants[0].color=name;
+ else{
+  const list=splitColors(p.quickColors);
+  const found=list.find(v=>matchColor(v,p.folders)===f);
+  p.quickColors=(found?list.filter(v=>v!==found):[...list,name]).join(', ');
+  if(p.variationMode==='COLOR_ONLY'&&p.quickColors)generate(p);
+  toast(found?'已取消选择 '+name+' · 可重新生成变体行':'已将 '+name+' 填入批量颜色')
+ }
+}
+function bindInputs(e){
+ const el=e.target,data=el.dataset,v=el.value;
+ if(data.store){
+  edit[data.store]=v;el.removeAttribute('aria-invalid');
+  el.classList.toggle('empty',!v.trim()&&['merchantNameHint','storeName'].includes(data.store));
+  if(data.store==='skuMask')$('#skuout').hidden=true;
+  dirtyStore()
+ }else if(data.setting)settings[data.setting]=v;
+ else if(el.id==='poolText')poolText=v;
+ else if(el.id==='productDir')productDir=v;
+ else if(el.id==='catSearch')$('#catList').innerHTML=catList(v);
+ else if(el.id==='skuQuery')skuQuery=v;
+ else if(el.hasAttribute('data-query')){
+  const res=el.nextElementSibling,filtered=cats.filter(c=>matches(c,v));res.hidden=!v;
+  res.innerHTML=filtered.map(c=>`<button data-do="catPick" data-val="${esc(c.id)}">${esc(c.label)}<div class="note">${esc(c.node||'自定义节点')}</div></button>`).join('')||'<p class="tip">没有匹配的品类</p>'
+ }else if(data.field||data.col){
+  const box=el.closest('.product'),i=+box.dataset.p,p=products[i];
+  if(data.field)p[data.field]=v;
+  if(data.col){
+   p.variants[data.row][data.col]=v;el.title=v;
+   if(data.col==='variantTitle'){el.parentElement.dataset.long=v;const c=el.nextElementSibling;c.textContent=v.length+'/75';c.classList.toggle('bad',v.length>75)}
+  }
+  if(['quickColors','fixedColor'].includes(data.field)||data.col==='color'){
+   $('[data-gallery]',box).innerHTML=gallery(p);$('[data-match]',box).innerHTML=mismatch(p)
+  }
+  if(data.field==='styleNo')products.forEach((_,n)=>syncProduct(n));else syncProduct(i);
+  syncTotals()
+ }
+}
+document.addEventListener('input',bindInputs);
+function setCategory(box,id){
+ const i=+box.closest('[data-cat-index]').dataset.catIndex;
+ if(i<0)defaultCat=id;else products[i].subCategoryId=id;render()
+}
+document.addEventListener('change',e=>{
+ const el=e.target,d=el.dataset,v=el.value,j=+d.val,i=+(el.closest('[data-p]')?.dataset.p||0),p=products[i],on=el.checked;
+ if(d.store){edit[d.store]=v;dirtyStore();return}
+ if(el.id==='scope'){scope=v;updateRoot(store(v)?picsRoot(store(v)):v==='ALL'?zRoot:'');render();return}
+ if(el.id==='rootDir'){updateRoot(v);for(const [idx,item] of products.entries()){const input=$('#p'+idx+'-imageDir');if(input)input.value=item.imageDir}return}
+ if(el.hasAttribute('data-cat-select'))return setCategory(el,v);
+ if(d.field==='imageDir'||d.field==='styleNo'){
+  if(d.field==='imageDir'&&!p.styleNo.trim()&&v){p.styleNo=v.replace(/[\\/]+$/,'').split(/[\\/]/).pop();$('#p'+i+'-styleNo').value=p.styleNo}
+  scanSample(p);const box=el.closest('.product');$('[data-gallery]',box).innerHTML=gallery(p);$('[data-match]',box).innerHTML=mismatch(p);syncProduct(i);syncTotals();return
+ }
+ if(!d.check)return;
+ const alter=(set,k)=>on?set.add(k):set.delete(k);
+ switch(d.check){
+  case 'backup':backup=on;return;
+  case 'styleTask':alter(selectedStyles,inventory[j].styleNo);break;
+  case 'shopTask':alter(selectedStores,j);break;
+  case 'selectAll':products.forEach(x=>x.selected=on);break;
+  case 'selected':p.selected=on;break;
+  case 'variation':
+   p.variationMode=v;
+   if(v==='SIZE_ONLY'&&!p.fixedColor)p.fixedColor=p.variants[0].color;
+   if(v!=='NONE'&&(v==='SIZE_ONLY'||p.quickColors)&&(v==='COLOR_ONLY'||p.quickSizes))generate(p);
+   else if(v==='NONE'){p.variants[0].color=p.variants[0].color||p.fixedColor;p.variants[0].size=p.variants[0].size||p.fixedSize}
+   break;
+  case 'allExempt':p.gtinExempt=on;p.variants.forEach(x=>{x.gtinExempt=on;if(on)x.barcode=''});break;
+  case 'exempt':p.variants[j].gtinExempt=on;if(on)p.variants[j].barcode='';p.gtinExempt=p.variants.every(x=>x.gtinExempt);break;
+ }
+ const grid=el.closest('.vgrid'),scroll=grid?[grid.scrollTop,grid.scrollLeft]:null;
+ render();if(scroll){const g=$('[data-p="'+i+'"] .vgrid');g.scrollTo(scroll[1],scroll[0])}
+});
+document.addEventListener('keydown',e=>{
+ if(pop.open)return;
+ if(e.altKey&&/^[1-5]$/.test(e.key)){e.preventDefault();setSkin(+e.key);return}
+ if(e.target.matches('[data-query]')){
+  const r=e.target.nextElementSibling;
+  if(e.key==='Escape')r.hidden=true;
+  if(!r.hidden&&e.key==='Enter')$('button',r)?.click();
+  if(!r.hidden&&e.key==='ArrowDown'){e.preventDefault();$('button',r)?.focus()}
+ }
+ if(e.key==='Enter'&&e.target.id==='skuQuery')render();
+ if(e.ctrlKey&&e.key.toLowerCase()==='s'&&page===0){e.preventDefault();saveStore()}
+});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.search'))$$('.results').forEach(r=>r.hidden=true);
+ const el=e.target.closest('[data-do]');if(!el)return;
+ const {do:a,val:v}=el.dataset,j=+v,box=el.closest('[data-p]'),i=+(box?.dataset.p||0),p=products[i];
+ switch(a){
+  case 'skin':return setSkin(j);
+  case 'fold':{
+   const profile=$('#profile');profile.hidden=!profile.hidden;
+   el.setAttribute('aria-expanded',!profile.hidden);el.classList.toggle('fold',profile.hidden);el.title=profile.hidden?'展开方案说明':'收起方案说明';spy();return
+  }
+  case 'reset':return ask('还原预览示例','将清空本页的临时编辑、条码和预览货盘，恢复两家店铺与 BR-2602。','还原示例',()=>{reset();render(true)});
+  case 'about':return dialog('离线交互预览',`<p>5 套方案共用本次编辑。按 Alt + 1～5 原位切换，也可以用顶部 A / B 查看两张核心页面。</p>
+  <p>店铺和款号使用示例档案。保存、导码、生成货盘及后续任务只在本页内存中生效；刷新即还原，不读写正式数据库，不执行上架。</p>
+  <p>仅主动点击复制、下载或选择本地文件时调用浏览器对应功能。</p>`);
+  case 'page':case 'tab':page=j;if(page===1)mode='builder';render(true);return;
+  case 'mode':mode=v;render(true);return;
+  case 'cancel':pop.close();return;
+  case 'accept':return confirmAction?.();
+  case 'pool':
+   page=0;poolOpen=true;render();$('.pool').scrollIntoView({block:'center'});$('#poolText').focus({preventScroll:true});return;
+  case 'copyPath':return copyText(bridge(store(j)),'已复制「'+store(j).storeName+'」的紫鸟绑定目录，仅用于该店。');
+  case 'store':return chooseStore(j);
+  case 'unfilled':chooseStore(stores.find(s=>!s.merchantNameHint.trim()).id);$('#s-merchantNameHint').focus();return;
+  case 'newStore':edits.delete(0);return chooseStore(0);
+  case 'removeStore':return ask('删除店铺档案','从预览中移除「'+store(j).storeName+'」及其关联预览任务？','确认移除',()=>{
+   stores=stores.filter(s=>s.id!==j);edits.delete(j);tasks=tasks.filter(t=>t.shop.id!==j);selectedStores.delete(j);
+   if(scope==j){scope='ALL';updateRoot(zRoot)}
+   if(edit.id===j)chooseStore(stores[0]?.id||0);else render()
+  });
+  case 'saveStore':return saveStore();
+  case 'previewSku':{
+   const out=$('#skuout');out.textContent='示例：'+[1,2,3].map(n=>skuSample(edit.skuMask,n)).join('，');out.hidden=false;return
+  }
+  case 'importCodes':{
+   const codes=poolText.split(/[\s,，、;；]+/).filter(Boolean);
+   if(!codes.length)return toast('请先粘贴 UPC 或 EAN。');
+   let added=0,dup=0,invalid=0;
+   for(const code of codes)if(!/^\d{12,13}$/.test(code))invalid++;else if(pool.has(code))dup++;else{pool.add(code);added++}
+   poolMsg='新增 '+added+' 个 · 重复 '+dup+' 个 · 格式不符 '+invalid+' 个';poolText='';poolOpen=true;render();return
+  }
+  case 'addProduct':case 'duplicate':{
+   const item=a==='addProduct'?emptyProd():clone(p);
+   item.open=item.selected=true;item.styleNo=item.imageDir=item.chosenDir='';item.folders=[];item.direct=0;
+   products.forEach(x=>x.open=false);const pos=a==='addProduct'?products.length:i+1;products.splice(pos,0,item);render();
+   const card=$('[data-p="'+pos+'"]');card.scrollIntoView({block:'nearest'});$('#p'+pos+'-styleNo').focus();return
+  }
+  case 'removeProduct':return ask('删除本款','从预览草稿移除「'+(p.styleNo||'第 '+(i+1)+' 款')+'」？','删除本款',()=>{products.splice(i,1);render()});
+  case 'clear':return ask('清空在线草稿','保留预览货盘，并重建一张空白款号卡片。','清空草稿',()=>{products=[emptyProd()];render(true)});
+  case 'toggle':p.open=!p.open;render();if(!p.open)$('[data-p="'+i+'"] .producthead').scrollIntoView({block:'nearest'});return;
+  case 'allOpen':{const open=!products.some(x=>x.open);products.forEach(x=>x.open=open);render();return}
+  case 'onlyReady':{const ready=products.map(x=>issues(x).length===0);products.forEach((x,j)=>x.selected=ready[j]);render();return}
+  case 'jump':return jumpTo(i,j);
+  case 'locate':return locate(i,v);
+  case 'firstIssue':{const x=issues(p)[0];if(x)locate(i,x.key);else toast('本款必填项全部就绪。');return}
+  case 'catPick':return setCategory(el,v);
+  case 'path':return pickPath(v,i);
+  case 'pathExample':$('#pathValue').value=v;return;
+  case 'scanAll':case 'scan':{
+   const list=a==='scan'?[p]:products;list.forEach(scanSample);render();
+   toast('已重新核对预览图库 · '+list.length+' 款 / '+list.reduce((n,x)=>n+sumPics(x),0)+' 张图');return
+  }
+  case 'color':updateColor(p,p.folders[j]);render();return;
+  case 'allColors':p.quickColors=p.folders.map(f=>f[1]).join(', ');if(p.variationMode==='COLOR_ONLY'||p.quickSizes)generate(p);render();toast('已填入 '+p.folders.length+' 个颜色'+(p.variationMode==='COLOR_SIZE'&&!p.quickSizes?'，请补充尺码':''));return;
+  case 'fixColor':{
+   const [from,to]=JSON.parse(v);
+   if(p.fixedColor===from)p.fixedColor=to;
+   p.quickColors=splitColors(p.quickColors).map(c=>c===from?to:c).join(', ');
+   p.variants.forEach(x=>{if(x.color===from){x.color=to;x.variantTitle=titleFor(p,x)}});render();return
+  }
+  case 'generate':{const n=generate(p);if(n){render();toast('已生成 '+n+' 行变体。')}return}
+  case 'addRow':p.variants.push(newVar(p,'','',p.quickPrice));render();locate(i,'v'+(p.variants.length-1)+'-'+(p.variationMode==='SIZE_ONLY'?'size':'color'));return;
+  case 'deleteRow':{
+   const grid=el.closest('.vgrid'),top=grid.scrollTop,left=grid.scrollLeft;
+   p.variants.splice(j,1);p.gtinExempt=p.variants.every(x=>x.gtinExempt);render();
+   $('[data-p="'+i+'"] .vgrid').scrollTo(left,top);return
+  }
+  case 'fillTitles':if(!p.enTitle.trim())return locate(i,'enTitle');p.variants.forEach(x=>x.variantTitle=titleFor(p,x));render();toast('变体标题已按父标题、颜色与尺码填写。');return;
+  case 'export':case 'import':{
+   const items=validateSelected();if(!items)return;
+   if(a==='export'||backup)exportFile(items);
+   if(a==='import')stageInventory(items);return
+  }
+  case 'sampleFile':exportFile([sampleProduct()],'工厂内衣参数样表');return;
+  case 'readExcel':return importSheet($('#excelFile').files[0]);
+  case 'readDir':{
+   if(!/[\\/]BR-2602$/i.test(productDir))return toast('请从「选择产品目录」读取本机文件夹，或选择 BR-2602 示例。');
+   const item=sampleProduct();item.imageDir=productDir;return stageInventory([item])
+  }
+  case 'loadProduct':{
+   const item=clone(inventory[j]);item.open=item.selected=true;products.forEach(x=>x.open=false);
+   let idx=products.findIndex(x=>x.styleNo===item.styleNo);
+   if(idx<0)idx=products.length;products[idx]=item;mode='builder';render(true);return
+  }
+  case 'pickAll':
+   if(v==='shop'||v==='scope')selectedStores=new Set(stores.filter(s=>v==='shop'||!store(scope)||s.id==scope).map(s=>s.id));
+   else selectedStyles=new Set(v==='style'?inventory.map(p=>p.styleNo):[]);render();return;
+  case 'draft':
+   if(!selectedStyles.size||!selectedStores.size)return toast('请至少选择一个源款及一家目标店铺。');
+   tasks=[];for(const item of inventory)if(selectedStyles.has(item.styleNo))for(const s of stores)if(selectedStores.has(s.id))tasks.push({shop:clone(s),p:clone(item),sku:skuSample(s.skuMask,tasks.length+1)});
+   render();return;
+  case 'stage':
+   if(!tasks.length)return toast('请先生成预览草稿。');
+   tasks.forEach(t=>t.staged=true);page=3;render(true);return;
+  case 'review':{
+   const t=tasks[j],keys=['enTitle','enHighlights','enDescription','enSearchTerms','enBullet1','enBullet2','enBullet3','enBullet4','enBullet5'];
+   return dialog('审阅 · '+t.shop.storeName,keys.map(k=>`<label class="field">${copyLabels[k]}<textarea rows="2" id="review-${k}">${esc(t.p[k])}</textarea></label>`).join(''),'保存草稿',()=>{
+    for(const k of keys)t.p[k]=$('#review-'+k).value;pop.close();render()
+   })
+  }
+  case 'lookup':render();return;
+  case 'provider':{
+   [settings.provider,settings.model]=[['https://api.deepseek.com/v1','deepseek-chat'],['https://dashscope.aliyuncs.com/compatible-mode/v1','qwen-plus'],['https://api.openai.com/v1','gpt-4o-mini']][j];render();return
+  }
+  case 'useCat':defaultCat=v;toast('已设为 Excel 导表默认品类。');return;
+  case 'saveCat':{
+   const [cn,en,ep,zp,node]=[0,1,2,3,4].map(n=>$('#cat-'+n).value.trim());
+   if(!cn||!en||!ep)return toast('请填写中英文品名和英文路径。');
+   const parts=x=>x.split(/[›>]/).map(s=>s.trim()).filter(Boolean);
+   cats.unshift({id:'custom'+cats.length,label:cn+' ('+en+')',zh:parts(zp),en:parts(ep),node,alpha:$('#cat-size').selectedIndex===0,exotic:$('#exotic').checked});render();toast('已更新本页的品类选择器。');return
+  }
+ }
+});
+reset();render();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>紫鸟内衣自动上架助手</title>
+  <style>
+    body {
+      width: 320px; margin: 0; padding: 14px;
+      font-family: "Microsoft YaHei", sans-serif; font-size: 13px;
+      background: #f8fafc; color: #0f172a;
+    }
+    h3 { margin: 0 0 4px; font-size: 15px; }
+    .sub { color: #64748b; font-size: 11.5px; margin-bottom: 10px; }
+    .box {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .btn-primary {
+      width: 100%; padding: 10px; border-radius: 6px; border: none;
+      background: #2563eb; color: #fff; font-weight: 700; cursor: pointer;
+      font-size: 13.5px;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .meta { font-size: 12.5px; margin-bottom: 8px; color: #334155; }
+  </style>
+</head>
+<body>
+  <h3>亚马逊内衣自动上架助手 v1.2</h3>
+  <div class="sub">本地磁盘零网络直通 · 彻底免疫紫鸟云设备代理拦截</div>
+
+  <div class="box">
+    <div class="meta">当前已绑定店铺：<strong id="boundStoreText">点击下方打开控制台绑定</strong></div>
+    <button id="openRunnerBtn" class="btn-primary">🖥 打开本店自动上架控制台页签</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

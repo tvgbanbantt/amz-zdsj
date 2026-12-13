@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>紫鸟本店自动上架控制台 (本地磁盘直通版)</title>
+  <style>
+    body {
+      margin: 0; padding: 24px; background: #f1f5f9; color: #0f172a;
+      font-family: "Microsoft YaHei", -apple-system, sans-serif; font-size: 14px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    h2 { margin: 0 0 6px; font-size: 20px; }
+    h3 { margin: 0 0 10px; font-size: 16px; }
+    .muted { color: #64748b; font-size: 13px; margin: 4px 0; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      padding: 9px 16px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .btn-purple { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .btn-danger { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .status-banner {
+      padding: 12px 14px; border-radius: 8px; background: #eff6ff;
+      border: 1px solid #bfdbfe; color: #1e40af; font-weight: 600; margin-top: 12px;
+    }
+    .status-banner.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .status-banner.err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .grid-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px;
+    }
+    .stat-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 12px; text-align: center;
+    }
+    .stat-box strong { display: block; font-size: 22px; margin-top: 4px; color: #0f172a; }
+    .logs {
+      background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 14px;
+      height: 280px; overflow-y: auto; font-family: Consolas, monospace;
+      font-size: 12.5px; line-height: 1.6;
+    }
+    .queue-box {
+      margin-top: 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+      overflow: hidden; background: #f8fafc;
+    }
+    .queue-head {
+      padding: 8px 12px; background: #eff6ff; border-bottom: 1px solid #bfdbfe;
+      font-size: 12.5px; font-weight: 700; color: #1e3a8a;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .queue-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff;
+    }
+    .queue-table th, .queue-table td {
+      padding: 7px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle;
+    }
+    .queue-table th { background: #f8fafc; color: #475569; font-weight: 700; }
+    .queue-table tbody tr { cursor: pointer; }
+    .queue-table tbody tr:hover td { background: #f8fafc; }
+    .queue-row-active td { background: #eff6ff !important; }
+    .task-id-pill {
+      display: inline-block; padding: 1px 7px; border-radius: 99px;
+      background: #1e293b; color: #fff; font-size: 11px; font-weight: 700;
+    }
+    .pill-ok {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700;
+    }
+    .pill-warn {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700;
+    }
+    .pill-info {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      background: #dbeafe; color: #1e40af; font-size: 11px; font-weight: 700;
+    }
+    .pill-err {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      background: #fee2e2; color: #991b1b; font-size: 11px; font-weight: 700;
+    }
+    .pill-running {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      background: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 700;
+    }
+    .run-outcome-banner {
+      margin: 10px 0 4px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .run-outcome-banner .outcome-main {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .run-outcome-banner .outcome-sub {
+      font-size: 12.5px;
+      margin-top: 4px;
+      opacity: 0.92;
+      line-height: 1.45;
+    }
+    .run-outcome-banner.outcome-idle {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    .run-outcome-banner.outcome-running {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    .run-outcome-banner.outcome-ok {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+    .run-outcome-banner.outcome-err {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>亚马逊内衣多店防关联自动上架控制台 (v1.2 新版六栏直通版)</h2>
+      <p class="muted">专为紫鸟云设备（香港/美国代理隔离）设计：<strong>全程 0 本地网络请求</strong>，直接读取本机专属店铺同步目录，100% 杜绝代理拦截与跨店网络痕迹。</p>
+
+      <div id="bindBanner" class="status-banner">
+        尚未绑定本店同步文件夹 —— 请在总控台点「📂 复制紫鸟绑定目录」，然后点下方按钮粘贴路径选择文件夹即可！
+      </div>
+
+      <div class="row">
+        <button id="pickDirBtn" class="btn-primary">📂 选择并绑定本店本地同步目录</button>
+        <button id="reconnectDirBtn" class="hidden">🔄 一键重连上次绑定的目录</button>
+        <button id="reloadManifestBtn">↻ 刷新读取最新队列</button>
+        <button id="unlockStoreLockBtn" class="hidden" style="color:#991b1b;border-color:#fca5a5;">🔓 解除本店锁定</button>
+        <input type="file" id="fallbackDirInput" webkitdirectory directory multiple class="hidden" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>本店队列与两段式执行控制</h3>
+      <div id="runOutcomeBanner" class="run-outcome-banner outcome-idle">
+        <div class="outcome-main">⏳ 待机中：点击下方「启动」后，此处将醒目显示任务成功或失败结果</div>
+        <div class="outcome-sub">支持 Windows 桌面弹窗 + 声音提示 + 扩展图标变色，窗口被盖住也能第一时间知道结果</div>
+      </div>
+      <div class="grid-4">
+        <div class="stat-box">第一棒·待建变体矩阵<strong id="stQueuedBuild">0</strong></div>
+        <div class="stat-box">第二棒·待进图片管理器<strong id="stWaitingImages">0</strong></div>
+        <div class="stat-box">✅ 已上架完结<strong id="stCompleted" style="color:#16a34a;">0</strong></div>
+        <div class="stat-box">⚠ 表单报错跳过<strong id="stFailed" style="color:#dc2626;">0</strong></div>
+      </div>
+
+      <div class="row" style="margin-top:16px; flex-direction:column; align-items:flex-start; gap:8px;">
+        <label style="display:flex; align-items:center; gap:6px; font-weight:600;">
+          <input type="checkbox" id="dryRunCb" checked />
+          <span>仅演练自动填表不点最终提交（填完六栏后停留在后台页签供核对，不跳走、不改任务状态）</span>
+        </label>
+        <label id="dryRunAllLabel" style="display:flex; align-items:center; gap:6px; font-weight:600; color:#1d4ed8; margin-left:22px;">
+          <input type="checkbox" id="dryRunAllCb" />
+          <span>演练时连跑全部待建款（按顺序逐款开独立后台页签填表，全部保留不关闭、绝不点提交）</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-weight:500; color:#334155;">
+          <input type="checkbox" id="saveDraftCb" />
+          <span>演练填完后自动点「保存为商品信息草稿」</span>
+        </label>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:6px; font-weight:500; color:#334155;">
+            <input type="checkbox" id="notifyEnabledCb" checked />
+            <span>🔔 任务成功或失败时弹出 Windows 桌面通知 + 声音提示</span>
+          </label>
+          <button type="button" id="testNotifyBtn" style="padding:4px 10px; font-size:12px;">🔊 测试提醒效果</button>
+        </div>
+        <div id="stage1TargetRow" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; width:100%; margin-top:2px;">
+          <label for="stage1TargetSelect" style="font-weight:600; color:#1e293b;">🎯 演练/优先执行目标：</label>
+          <select id="stage1TargetSelect" style="flex:1; min-width:280px; padding:7px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-size:13px;">
+            <option value="LATEST">请先绑定本店队列目录</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="startFullBtn" class="btn-success">▶ 启动两段式全流程自动上架</button>
+        <button id="startStage2Btn" class="btn-purple">🖼 仅执行第二棒按颜色配图</button>
+        <button id="pauseBtn" class="btn-danger">⏸ 立即暂停</button>
+      </div>
+
+      <div id="stage1QueueSection" class="queue-box hidden">
+        <div class="queue-head">
+          <span>📋 本店待建任务对照清单（与总控台 Tab ③ 的「#任务号 + 原款号 + 异构父 SKU」1:1 对应）</span>
+          <span style="font-weight:500;color:#475569;">点击任意行可切换演练目标</span>
+        </div>
+        <table class="queue-table">
+          <thead>
+            <tr>
+              <th>目标</th>
+              <th>任务号 / 原款号</th>
+              <th>异构父 SKU</th>
+              <th>变体 / 售价</th>
+              <th>英文标题</th>
+              <th>配图</th>
+              <th>执行结果</th>
+              <th>下发时间</th>
+            </tr>
+          </thead>
+          <tbody id="stage1QueueTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🧭 类目必填蓝图与官方下拉采集工具</h3>
+      <p id="remoteScanListenerStatus" class="muted" role="status">远程采集：等待本店可写目录绑定</p>
+      <p class="muted">打开亚马逊「添加商品」页，默认扫描产品识别、必填详情、变体主题和安全与合规。空白新建页可能临时打开变体开关，读取后复原。扫描不会提交商品，期间请勿操作页面。</p>
+      <div class="row">
+        <button id="dumpSchemaBtn" class="btn-primary">🧭 一键跨栏扫描当前类目必填蓝图（自动同步总控台）</button>
+        <label style="display:flex; align-items:center; gap:6px; font-weight:500; color:#334155;">
+          <input type="checkbox" id="dumpSingleTabOnlyCb" />
+          <span>仅扫描当前单页（不自动跨栏切换）</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-weight:500; color:#334155;">
+          <input type="checkbox" id="dumpExpandAllCb" />
+          <span>展开全部属性（耗时较长；单页模式默认保留当前视图）</span>
+        </label>
+        <button id="copySchemaBtn" class="hidden">📄 复制导出文本</button>
+      </div>
+      <div id="schemaExportHint" class="muted hidden" style="margin-top:8px;"></div>
+      <textarea id="schemaExportText" class="hidden" readonly rows="10" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-family:Consolas,monospace;font-size:12px;background:#f8fafc;"></textarea>
+    </div>
+
+    <div id="lastRunDiagCard" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0;">🩺 最近一次执行与报错诊断（多机/多网络测试排查用）</h3>
+        <button id="copyLastDiagBtn" type="button" disabled>📋 一键复制完整诊断报告</button>
+      </div>
+      <div id="lastRunDiagBody" style="margin-top:10px; font-size:13px; color:#475569;">正在读取本机与代理环境快照...</div>
+    </div>
+
+    <div class="card">
+      <h3>实时执行日志（请保持本页签在当前紫鸟店铺窗口不要关闭）</h3>
+      <div id="logBox" class="logs"><div id="logPlaceholder" style="color:#94a3b8;">等待绑定本地店铺目录...</div></div>
+    </div>
+  </div>
+
+  <script src="runner.js"></script>
+</body>
+</html>

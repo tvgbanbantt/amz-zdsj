@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>紫鸟 AMZ 亚马逊自动上架 · 客户操作全流程思维图</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 28px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .toolbar-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-print {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 14px;
+      background: #10b981;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-print:hover { background: #059669; }
+
+    body.capture-mode {
+      background: #f8fafc;
+    }
+    body.capture-mode .toolbar {
+      display: none !important;
+    }
+    body.capture-mode .canvas-wrap {
+      margin: 0 auto;
+      box-shadow: none;
+      border-radius: 0;
+    }
+
+    @media print {
+      .toolbar { display: none !important; }
+      body { background: #fff; }
+      .canvas-wrap { box-shadow: none; margin: 0; border-radius: 0; }
+      @page { size: landscape; margin: 6mm; }
+    }
+
+    .canvas-wrap {
+      width: 1680px;
+      margin: 18px auto 28px;
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 22px 22px;
+      border-radius: 18px;
+      box-shadow: 0 20px 55px rgba(15, 23, 42, 0.12);
+      padding: 26px 34px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 顶部标题横幅 */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(30, 41, 59, 0.22);
+      margin-bottom: 22px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .hero-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    .hero-pill.accent {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    /* 思维导图舞台 */
+    .mindmap-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 84px;
+      padding: 8px 6px;
+      min-height: 980px;
+    }
+    .mindmap-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    /* 左侧根节点 */
+    .root-col {
+      width: 260px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+    }
+    .root-node {
+      background: linear-gradient(155deg, #1e3a8a 0%, #2563eb 52%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 16px 36px rgba(37, 99, 235, 0.28);
+      border: 3px solid #dbeafe;
+      text-align: center;
+    }
+    .root-kicker {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .root-node h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .root-node p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #e0f2fe;
+      line-height: 1.5;
+    }
+    .root-summary {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .root-summary b { color: #0f172a; }
+
+    /* 中右六大主干列 */
+    .branches-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .branch-row {
+      display: flex;
+      align-items: center;
+      gap: 64px;
+      --accent: #2563eb;
+      --soft-bg: #eff6ff;
+      --soft-border: #bfdbfe;
+    }
+    .branch-row[data-color="purple"] { --accent: #7c3aed; --soft-bg: #f5f3ff; --soft-border: #ddd6fe; }
+    .branch-row[data-color="blue"]   { --accent: #2563eb; --soft-bg: #eff6ff; --soft-border: #bfdbfe; }
+    .branch-row[data-color="green"]  { --accent: #059669; --soft-bg: #ecfdf5; --soft-border: #a7f3d0; }
+    .branch-row[data-color="orange"] { --accent: #d97706; --soft-bg: #fffbeb; --soft-border: #fde68a; }
+    .branch-row[data-color="red"]    { --accent: #dc2626; --soft-bg: #fef2f2; --soft-border: #fecaca; }
+    .branch-row[data-color="cyan"]   { --accent: #0891b2; --soft-bg: #ecfeff; --soft-border: #a5f3fc; }
+
+    .main-node {
+      width: 248px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      border-left-width: 7px;
+      border-radius: 14px;
+      padding: 13px 15px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      position: relative;
+    }
+    .main-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .step-tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .where-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--soft-bg);
+      border: 1px solid var(--soft-border);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+    .main-node h3 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .main-node p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    /* 叶节点网格（每个主干 3~4 张子卡片两列排布，一眼看清不超长） */
+    .leaves-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+    .leaf-card {
+      background: var(--soft-bg);
+      border: 1.5px solid var(--soft-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px 13px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .leaf-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .leaf-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .leaf-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .leaf-desc {
+      margin: 0;
+      font-size: 12.2px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .leaf-desc code {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      color: #0f172a;
+    }
+    .leaf-desc b { color: #0f172a; }
+
+    /* 底部速查双卡片 */
+    .footer-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 18px;
+    }
+    .footer-card {
+      border-radius: 14px;
+      padding: 15px 18px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+    }
+    .footer-card.danger {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+    .footer-card h4 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tree-box {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      font-size: 12.3px;
+      line-height: 1.58;
+      white-space: pre;
+    }
+    .tree-hl { color: #38bdf8; font-weight: 700; }
+    .tree-ok { color: #34d399; font-weight: 700; }
+    .redlines {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .redlines li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: #334155;
+      background: #ffffff;
+      border: 1px solid #fed7aa;
+      border-radius: 9px;
+      padding: 8px 11px;
+    }
+    .redline-badge {
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-badge">客户操作思维导图 · 离线独立版</span>
+      <span>可直接发给客户在浏览器双击打开，或点右侧按钮打印 / 导出 PDF</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-print" onclick="window.print()">🖨 打印 / 另存为 PDF</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <!-- 顶部主横幅 -->
+    <header class="hero">
+      <div>
+        <h1 class="hero-title">🧭 紫鸟 AMZ 亚马逊自动上架 · 客户操作全流程思维图</h1>
+        <p class="hero-sub">单机多店物理防关联架构 · 在线免做表 / 千款 Excel 总表双通道 · 紫鸟零联网本地磁盘直通插件 · 5 步完成批量上架与出单反查</p>
+      </div>
+      <div class="hero-pills">
+        <span class="hero-pill accent">v1.2.0 正式版</span>
+        <span class="hero-pill">单机离线工作台 127.0.0.1:62280</span>
+        <span class="hero-pill">零网络零代理冲突</span>
+        <span class="hero-pill">支持 1,000+ 款批量</span>
+      </div>
+    </header>
+
+    <!-- 思维导图主体 -->
+    <section class="mindmap-stage" id="mindmapStage">
+      <svg class="mindmap-svg" id="mindmapSvg"></svg>
+
+      <!-- 左侧根节点 -->
+      <div class="root-col">
+        <div class="root-node" id="rootNode">
+          <div class="root-kicker">一图看懂 · 5 步闭环</div>
+          <h2>紫鸟 AMZ<br/>自动上架系统</h2>
+          <p>首次准备 1 次<br/>日常按 ① → ⑤ 循环批量跑</p>
+        </div>
+        <div class="root-summary">
+          <b>核心设计思路：</b><br/>
+          1. <b>本地总控台</b>负责录款、配图、生成差异化文案与防关联 SKU。<br/>
+          2. <b>紫鸟私有插件</b>只读本店自己磁盘里的 <code>\自动上架队列\</code>，绝不串店、不联网。<br/>
+          3. <b>先演练 1 款</b>确认 6 栏全绿，再放开批量自动连续上架。
+        </div>
+      </div>
+
+      <!-- 中右 6 大彩色主干 -->
+      <div class="branches-col">
+
+        <!-- 主干 0: 首次准备 -->
+        <div class="branch-row" data-color="purple">
+          <div class="main-node" data-branch-anchor>
+            <div class="main-node-top">
+              <span class="step-tag">准备 · 只需 1 次</span>
+              <span class="where-tag">电脑 + 紫鸟</span>
+            </div>
+            <h3>🚀 首次环境部署</h3>
+            <p>装好插件并绑定紫鸟目录，以后不用再配</p>
+          </div>
+          <div class="leaves-grid">
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">1</span>启动总控台</div>
+              <p class="leaf-desc">双击 <code>启动自动上架总控台.cmd</code>，自动打开 <code>http://127.0.0.1:62280/</code>（运行期间勿关黑色后台框）。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">2</span>离线激活解锁</div>
+              <p class="leaf-desc">首次打开复制本机机器码发给服务商，粘贴离线激活码即可永久/按期解锁（不上传任何店铺数据）。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">3</span>紫鸟安装私有插件</div>
+              <p class="leaf-desc">紫鸟后台「团队自建插件」上传 <code>ziniao-extension-v1.2.0.zip</code> 并授权给店铺（或开发者模式加载）。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">4</span>填写紫鸟店铺总目录</div>
+              <p class="leaf-desc">打开工作台 <b>页签 ⑤</b> 最下方，填入紫鸟各店铺本地主目录（如 <code>...\ziniao browser</code>）并保存，开启一键直投队列。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主干 1: 店铺建档 -->
+        <div class="branch-row" data-color="blue">
+          <div class="main-node" data-branch-anchor>
+            <div class="main-node-top">
+              <span class="step-tag">第 1 步</span>
+              <span class="where-tag">工作台 Tab ①</span>
+            </div>
+            <h3>🏪 店铺档案与条码池</h3>
+            <p>每家店建独立隔离档案，切断多店关联</p>
+          </div>
+          <div class="leaves-grid">
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">1</span>建各店独立参数</div>
+              <p class="leaf-desc">填店铺显示名（建议与紫鸟目录一致）、<b>卖家名防串店校验词</b>、FBM 备货期、运费模板与随机库存区间。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">2</span>选品牌与 UPC 模式</div>
+              <p class="leaf-desc">支持 <b>Generic 无品牌免码</b> / <b>备案品牌免码</b> / <b>品牌 + 本地 UPC 条码池</b>（右侧批量粘贴条码，重试不浪费）。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">3</span>配置 SKU 掩码与文案风格</div>
+              <p class="leaf-desc">每店自动分配不同<b>异构 SKU 掩码</b>与<b>独立文案叙事切入角</b>，确保同款货上多店 SKU、标题结构完全不同。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">4</span>选风控保护挡位</div>
+              <p class="leaf-desc">常规内衣选「<b>主流保广告挡位</b>」严防误打成人标；情趣类目再切换对应情趣挡位，精准护住 PPC 广告权。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主干 2: 录款与配图 -->
+        <div class="branch-row" data-color="green">
+          <div class="main-node" data-branch-anchor>
+            <div class="main-node-top">
+              <span class="step-tag">第 2 步</span>
+              <span class="where-tag">工作台 Tab ②</span>
+            </div>
+            <h3>📝 录款建表与配图体检</h3>
+            <p>在线免做表 / Excel 总表双通道，自动扫图</p>
+          </div>
+          <div class="leaves-grid">
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">1</span>选配图范围 & 放好实拍图</div>
+              <p class="leaf-desc">图按 <code>产品图片\款号\颜色\1~8.jpg</code> 存放；顶部可选「<b>全部店铺独立套图 / 仅单店 / 自定义图库</b>」，预览大图查清晰度。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">2</span>方式 A · 在线按款填表（免做表）</div>
+              <p class="leaf-desc">切换品类自动标红必填项；支持<b>色×码 / 仅颜色 / 仅尺码 / 单品</b> 4 种变体、变体标题、逐行免 UPC；可<b>勾选部分款</b>导入。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">3</span>方式 B · 千款一张 Excel 总表</div>
+              <p class="leaf-desc">下载标准 36 列红黄蓝标色样表（支持单行逗号或同款多行定价/残码），1 张表管千款，按<b>款号</b>自动挂接全部图片。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">4</span>两种上架模式灵活选</div>
+              <p class="leaf-desc">填「<b>竞品子体 ASIN</b>」自动复制继承 100% 精准类目；留空则直连系统已 1:1 校准的<b>预设类目节点</b>，下表可点编辑改款。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主干 3: 文案与下发 -->
+        <div class="branch-row" data-color="orange">
+          <div class="main-node" data-branch-anchor>
+            <div class="main-node-top">
+              <span class="step-tag">第 3 步</span>
+              <span class="where-tag">工作台 Tab ③</span>
+            </div>
+            <h3>⚡ 文案生成与下发队列</h3>
+            <p>防关联去重、三合一合规体检、零网络投递</p>
+          </div>
+          <div class="leaves-grid">
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">1</span>左选源款 + 右选分发店铺</div>
+              <p class="leaf-desc">左侧勾选本次要上架的款号，右侧勾选目标紫鸟店铺（支持 1 款同时发给多家店铺），点「<b>一键生成多店差异化任务包</b>」。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">2</span>2026 服饰双标题 + 三合一风控</div>
+              <p class="leaf-desc">表格填过英文文案直接原样采用；留空则按各店角度生成 <b>≤75 字符标题 / ≤125 字符亮点</b>，自动拦截商标 TRO、EPA 杀菌词与成人敏感词。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">3</span>图片去 EXIF + 异构哈希微扰</div>
+              <p class="leaf-desc">同一套原图发给不同店铺时，后台自动抹除相机 EXIF 隐私信息并对像素做肉眼无感微扰，生成<b>每店独立图片指纹</b>。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">4</span>一键写入店铺本地队列</div>
+              <p class="leaf-desc">审阅无误后点「<b>一键下发紫鸟队列</b>」，任务单与去重图片流直接落盘到各店专属的 <code>\自动上架队列\</code> 文件夹。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主干 4: 紫鸟自动上架 -->
+        <div class="branch-row" data-color="red">
+          <div class="main-node" data-branch-anchor>
+            <div class="main-node-top">
+              <span class="step-tag">第 4 步</span>
+              <span class="where-tag">紫鸟店铺插件</span>
+            </div>
+            <h3>🤖 紫鸟全自动填表上架</h3>
+            <p>六栏自动填写 + 实拍图上传，多店可并行跑</p>
+          </div>
+          <div class="leaves-grid">
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">1</span>打开店铺窗口绑定队列目录</div>
+              <p class="leaf-desc">切到对应紫鸟店铺并登录美国站后台 → 点插件图标 → 绑定当前店 <code>\自动上架队列\</code>（以后只需点「<b>🔄 一键重连</b>」）。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">2</span>先勾「演练模式」验收 1 款</div>
+              <p class="leaf-desc">自动完成 6 栏（产品详情切换「仅必填项」且清空两个发布日期、变种建组传图、报价填运费重量），停在页面<b>确认 6/6 全绿就绪</b>。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">3</span>正式批量连跑（支持多店并发）</div>
+              <p class="leaf-desc">取消演练勾点「<b>▶ 启动两段式全流程自动上架</b>」；提交后自动关旧页签防爆内存；多店可各自开紫鸟窗口同时执行。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">4</span>遇新品类一键导出官方选项</div>
+              <p class="leaf-desc">若日后上架全新类目，在亚马逊「产品详情」点插件「<b>📋 一键导出官方下拉选项</b>」即可 1:1 对齐该类目必填值。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主干 5: 监控与反查 -->
+        <div class="branch-row" data-color="cyan">
+          <div class="main-node" data-branch-anchor>
+            <div class="main-node-top">
+              <span class="step-tag">第 5 步</span>
+              <span class="where-tag">Tab ④ &amp; Tab ⑤</span>
+            </div>
+            <h3>🔍 进度监控与出单反查</h3>
+            <p>SKU ↔ 原款号秒查、父体折叠与导出报表</p>
+          </div>
+          <div class="leaves-grid">
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">1</span>两段式队列实时监控（Tab ④）</div>
+              <p class="leaf-desc">查看每店「待建变体 / 待传图 / 已上架完结 / 报错跳过」状态与时间记录，异常款可一键复位重跑或跳过。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">2</span>出单 SKU 秒查工厂原款（Tab ⑤）</div>
+              <p class="leaf-desc">出单后直接粘贴亚马逊异构 <code>Seller SKU</code> 或 <code>ASIN</code>，1 秒反查出对应工厂<b>原款号、颜色、尺码、美金价与店名</b>。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">3</span>父体折叠树 & 成功筛选</div>
+              <p class="leaf-desc">按「<b>父体 + 所属子体</b>」折叠展示（默认收起，搜单号自动展开），支持筛选「仅看已执行成功 / 已上架完结」。</p>
+            </div>
+            <div class="leaf-card" data-leaf-anchor>
+              <div class="leaf-title"><span class="leaf-num">4</span>一键导出全店对照表</div>
+              <p class="leaf-desc">点击右上角「<b>⬇ 导出全店对照表 (.xlsx)</b>」，按当前筛选导出含执行状态、ASIN 与上架成功时间的明细表给仓库配货。</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 底部速查双卡片 -->
+    <footer class="footer-grid">
+      <div class="footer-card">
+        <h4>📁 紫鸟本地目录与实拍图标准放法（防串店 · 自动配图）</h4>
+        <pre class="tree-box"><span class="tree-hl">G:\...\ziniao browser\文--FS．YUNWEN\</span>        ← Tab ⑤ 填写的紫鸟总目录 + 各店目录
+  ├── <span class="tree-ok">产品图片\</span>                           ← 图放这里，录款按款号自动匹配
+  │     └── <span class="tree-ok">BR-2602\</span>                    ← 一款一个大目录（写款号）
+  │           ├── 黑色\  (1.jpg ~ 8.jpg) ← 建议 .jpg 500KB~1.5MB，自动兼容 Black
+  │           └── 杏色\  (1.jpg ~ 8.jpg)
+  └── <span class="tree-hl">自动上架队列\</span>                     ← Tab ③ 自动写入，紫鸟插件只授权此文件夹</pre>
+      </div>
+
+      <div class="footer-card danger">
+        <h4>🛡️ 客户操作 3 条铁律（安全 · 稳妥 · 零失误）</h4>
+        <ul class="redlines">
+          <li>
+            <span class="redline-badge">铁律 1</span>
+            <span><b>新店 / 新批次务必先演练 1 款</b>：勾选「仅演练不点最终提交」，核对后台左侧 6 栏全绿 <code>准备就绪</code>、两个发布日期已清空、实拍图无 <code>Issue detected</code> 告警后再放开批量跑。</span>
+          </li>
+          <li>
+            <span class="redline-badge">铁律 2</span>
+            <span><b>遇登录 / 二步验证 / 验证码由人工接管</b>：插件检测到登录跳转或风控验证会立即停机告警保护现场，请手动验证完毕后再点继续。</span>
+          </li>
+          <li>
+            <span class="redline-badge">铁律 3</span>
+            <span><b>严禁跨店混用同步目录与表格图片</b>：每家店单独在 Tab ① 建档、单独绑定自己目录下的 <code>\自动上架队列</code>，彻底守住防关联隔离边界。</span>
+          </li>
+        </ul>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('capture') === '1') {
+        document.body.classList.add('capture-mode');
+      }
+
+      const COLOR_HEX = {
+        purple: '#7c3aed',
+        blue: '#2563eb',
+        green: '#059669',
+        orange: '#d97706',
+        red: '#dc2626',
+        cyan: '#0891b2'
+      };
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function drawMindMapCurves() {
+        const stage = document.getElementById('mindmapStage');
+        const svg = document.getElementById('mindmapSvg');
+        const rootNode = document.getElementById('rootNode');
+        if (!stage || !svg || !rootNode) return;
+
+        const stageRect = stage.getBoundingClientRect();
+        svg.setAttribute('viewBox', `0 0 ${Math.ceil(stageRect.width)} ${Math.ceil(stageRect.height)}`);
+        svg.innerHTML = '';
+
+        const rel = (rect) => ({
+          left: rect.left - stageRect.left,
+          right: rect.right - stageRect.left,
+          top: rect.top - stageRect.top,
+          bottom: rect.bottom - stageRect.top,
+          cy: rect.top - stageRect.top + rect.height / 2
+        });
+
+        const rootR = rel(rootNode.getBoundingClientRect());
+        const rootX = rootR.right;
+        const rootY = rootR.cy;
+
+        svg.appendChild(createSvgEl('circle', {
+          cx: rootX,
+          cy: rootY,
+          r: 5.5,
+          fill: '#2563eb',
+          stroke: '#ffffff',
+          'stroke-width': 2
+        }));
+
+        const rows = stage.querySelectorAll('.branch-row');
+        rows.forEach((row) => {
+          const colorKey = row.getAttribute('data-color') || 'blue';
+          const strokeColor = COLOR_HEX[colorKey] || '#2563eb';
+          const mainNode = row.querySelector('[data-branch-anchor]');
+          if (!mainNode) return;
+
+          const mainR = rel(mainNode.getBoundingClientRect());
+          const mx1 = mainR.left;
+          const my1 = mainR.cy;
+
+          // Root -> Main Node 三次贝塞尔曲线
+          const dxRoot = mx1 - rootX;
+          const dRoot = `M ${rootX} ${rootY} C ${rootX + dxRoot * 0.52} ${rootY}, ${mx1 - dxRoot * 0.45} ${my1}, ${mx1} ${my1}`;
+          svg.appendChild(createSvgEl('path', {
+            d: dRoot,
+            fill: 'none',
+            stroke: strokeColor,
+            'stroke-width': 3.2,
+            'stroke-linecap': 'round',
+            opacity: 0.88
+          }));
+          svg.appendChild(createSvgEl('circle', {
+            cx: mx1,
+            cy: my1,
+            r: 4.5,
+            fill: strokeColor,
+            stroke: '#ffffff',
+            'stroke-width': 1.8
+          }));
+
+          // Main Node -> 左侧列叶卡片连接线（右列与左列共享同一优雅分叉视觉）
+          const mx2 = mainR.right;
+          const my2 = mainR.cy;
+          svg.appendChild(createSvgEl('circle', {
+            cx: mx2,
+            cy: my2,
+            r: 4,
+            fill: strokeColor,
+            stroke: '#ffffff',
+            'stroke-width': 1.5
+          }));
+
+          const leaves = [...row.querySelectorAll('[data-leaf-anchor]')];
+          // 只从主干直接连向第 1 列叶卡片，并由水平短桥连到第 2 列同排卡片，干净利落不穿插
+          for (let i = 0; i < leaves.length; i++) {
+            const leafR = rel(leaves[i].getBoundingClientRect());
+            if (i % 2 === 0) {
+              const lx = leafR.left;
+              const ly = leafR.cy;
+              const dxLeaf = lx - mx2;
+              const dLeaf = `M ${mx2} ${my2} C ${mx2 + dxLeaf * 0.48} ${my2}, ${lx - dxLeaf * 0.48} ${ly}, ${lx} ${ly}`;
+              svg.appendChild(createSvgEl('path', {
+                d: dLeaf,
+                fill: 'none',
+                stroke: strokeColor,
+                'stroke-width': 2.2,
+                'stroke-linecap': 'round',
+                opacity: 0.72
+              }));
+              svg.appendChild(createSvgEl('circle', {
+                cx: lx,
+                cy: ly,
+                r: 3.4,
+                fill: strokeColor
+              }));
+            } else {
+              const prevR = rel(leaves[i - 1].getBoundingClientRect());
+              const yMid = (prevR.cy + leafR.cy) / 2;
+              svg.appendChild(createSvgEl('line', {
+                x1: prevR.right,
+                y1: yMid,
+                x2: leafR.left,
+                y2: yMid,
+                stroke: strokeColor,
+                'stroke-width': 2,
+                'stroke-dasharray': '4 3',
+                opacity: 0.65
+              }));
+            }
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', drawMindMapCurves);
+      window.addEventListener('load', drawMindMapCurves);
+      window.addEventListener('resize', drawMindMapCurves);
+      if (document.readyState !== 'loading') {
+        drawMindMapCurves();
+      } else {
+        setTimeout(drawMindMapCurves, 60);
+      }
+    })();
+  </script>
+</body>
+</html>

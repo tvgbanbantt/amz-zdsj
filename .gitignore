@@ -1,0 +1,12 @@
+node_modules/
+data/
+dist-client/
+tools-dev-only/.license-private.pem
+tools-dev-only/.extension-crx-key.pem
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.clock-guard
+*.pem
+.env
+.gpt-staging/

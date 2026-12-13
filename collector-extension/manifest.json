@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "亚马逊前台类目采集助手（自动上架总控台配套）",
+  "version": "1.0.0",
+  "description": "在普通电脑浏览器打开亚马逊美国站商品页时，一键读取类目路径与节点 ID 并推送到自动上架总控台 (127.0.0.1:62280)。",
+  "permissions": [
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://www.amazon.com/*",
+    "http://127.0.0.1:62280/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "minimum_chrome_version": "109"
+}

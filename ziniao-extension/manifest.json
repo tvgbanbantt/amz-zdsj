@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "亚马逊内衣多店防关联自动上架助手 (紫鸟私有版)",
+  "version": "1.2.0",
+  "description": "零网络本地磁盘信箱直通本机离线总控台，绕开紫鸟云代理隔离执行 2026 六栏父子多变体填表与脱敏内存流配图。",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://sellercentral.amazon.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "内衣自动上架队列助手",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://sellercentral.amazon.com/*"
+      ],
+      "js": [
+        "drivers/katana-dom.js",
+        "drivers/add-product-driver.js",
+        "drivers/image-mgr-driver.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
